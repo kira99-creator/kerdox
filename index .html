@@ -1,315 +1,450 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pay with Kerdox</title>
-<script src="https://telegram.org/js/telegram-web-app.js?64"></script>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f3f5fb;--card:#fff;--card2:#e6eaf6;--text:#0f1b3d;--hint:#59658a;--line:rgba(15,27,61,.1);--brand:#0f1b3d;--ink:#fff;--warn:#b3123a;--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.84);--gline:rgba(255,255,255,.9);--bad:#d64545;--info:#1c6fb8;--ok:#1d9a5c;--r:22px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
-:root[data-theme=dark]{--bg:#0f1b3d;--card:#182a5c;--card2:#25397a;--text:#ffffff;--hint:#a3afd2;--line:rgba(255,255,255,.1);--brand:#ff3d6b;--ink:#0f1b3d;--warn:#ff8aa0;--glass:rgba(255,255,255,.07);--glass2:rgba(20,34,82,.62);--gline:rgba(255,255,255,.15);--bad:#ef7b7b;--info:#7fc0ff;--ok:#4fd08c;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:500 15.5px/1.4 Jost,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;text-align:inherit}
-#app{max-width:520px;margin:0 auto;padding:14px 16px calc(120px + env(safe-area-inset-bottom,0px))}
-h1{font-size:28px;line-height:1.1;margin:4px 0;font-weight:800;letter-spacing:-.02em}
-h2{font-size:14px;color:var(--hint);font-weight:600;margin:22px 4px 8px}
-.sub{color:var(--hint);margin:0 0 14px}
-.card{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--gline);border-radius:var(--r);box-shadow:0 8px 28px rgba(5,10,30,.18)}body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 38% at 100% 0,rgba(255,61,107,.34),transparent 70%),radial-gradient(70% 45% at 0 38%,rgba(70,105,230,.32),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(255,61,107,.18),transparent 70%)}.uc{display:flex;gap:14px;align-items:center;padding:18px;margin:12px 0}.uc .big{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ff3d6b,#b3123a);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}.uc b{font-size:20px;display:block}.uc small{color:var(--hint);font-size:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.stat{padding:14px 16px;text-align:left}.stat b{display:block;font-size:20px}.stat small{color:var(--hint);font-size:13px}.opt{display:flex;align-items:center;gap:12px;padding:16px;width:100%}.opt+.opt{border-top:1px solid var(--gline)}.opt .grow{flex:1}.opt small{display:block;color:var(--hint);font-size:13px}.opt .ck{color:var(--brand);opacity:0}.opt.on .ck{opacity:1}.opt.dim{opacity:.5}.qa{display:block;width:100%;padding:16px}.qa+.qa{border-top:1px solid var(--gline)}.qa .qh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}.qa p{margin:10px 0 0;color:var(--hint);font-weight:500}.refbox{display:flex;align-items:center;gap:10px;padding:14px 16px;margin:10px 0;word-break:break-all;font-weight:700}.hero.ph{padding:16px 18px;margin:12px 0}.hero.ph b,.hero.ph span{max-width:100%}.hero.svh{display:flex;gap:14px;align-items:center;padding:16px 18px;margin:12px 0}.hero.svh b{max-width:100%;margin:0 0 2px;font-size:22px}.hero.svh span{max-width:100%}.hero .lg{opacity:1;flex:none;position:relative}.flag{display:inline-block;vertical-align:-.1em;width:1.15em;height:.78em;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-.hero{position:relative;overflow:hidden;padding:20px;margin:12px 0;color:#fff;border:0;background:linear-gradient(150deg,#2b4192,#17275a)}
-.hero:before{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(#ff3d6b,transparent 68%);opacity:.5}
-.hero b{position:relative;display:block;font-size:22px;font-weight:800;line-height:1.15;margin-bottom:6px;max-width:80%}
-.hero span{position:relative;opacity:.85;font-size:14px}
-.promo{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:14px;background:#ff3d6b;color:#0f1b3d;border:0;width:100%}
-.promo b{display:block;font-size:16px}.promo small{opacity:.75}
-.promo i{width:42px;height:42px;border-radius:50%;background:#0f1b3d;color:#ff3d6b;display:grid;place-items:center;flex:none}.promo.dk{background:var(--card2);color:var(--text);border:1px solid #ff3d6b}.promo.dk i{background:#ff3d6b;color:#0f1b3d}
-.top{display:flex;align-items:center;justify-content:space-between}
-.av{width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--ink);display:grid;place-items:center;font-weight:800;flex:none}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.svc{padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13.5px}
-.svc i{width:50px;height:50px;border-radius:50%;overflow:hidden;display:block}
-.svc small{color:var(--hint);font-weight:500;font-size:11.5px;line-height:1.25}.svc small b{color:var(--text);font-size:13px}
-svg{display:block}.svc i svg,.lg svg{width:100%;height:100%}
-.row{display:flex;align-items:center;gap:12px;padding:14px;width:100%}.row+.row{border-top:1px solid var(--line)}
-.row .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card2);flex:none;overflow:hidden}
-.row .grow{flex:1;min-width:0}.row small{display:block;color:var(--hint);font-size:13px}
-.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
-.s-awaiting{background:rgba(232,176,74,.18);color:var(--warn)}.s-submitted,.s-pending{background:rgba(70,150,230,.16);color:var(--info)}
-.s-done{background:rgba(47,191,113,.16);color:var(--ok)}.s-rejected,.s-expired{background:rgba(239,106,106,.16);color:var(--bad)}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 28px));display:flex;gap:2px;padding:6px;border-radius:30px;background:var(--glass2);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--gline);box-shadow:0 12px 32px rgba(5,10,30,.3);z-index:5}
-.tabs button{flex:1;padding:8px 0 6px;border-radius:24px;font-size:11.5px;font-weight:600;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button.on{background:var(--brand);color:var(--ink)}
-.back{width:40px;height:40px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--gline);display:grid;place-items:center}
-.lg{width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none}
-.head{display:flex;gap:14px;align-items:center;margin:14px 0 6px}
-.from{color:var(--hint);font-size:13.5px;margin:0 0 4px}.from b{color:var(--text);font-size:16px}
-.plan{display:flex;align-items:center;gap:12px;padding:14px;width:100%;margin-bottom:10px;border:2px solid transparent}
-.plan.sel{border-color:var(--brand)}.plan.off{opacity:.45;pointer-events:none}.plan .grow{flex:1;min-width:0}
-.plan b{font-size:16px}.plan small{display:block;color:var(--hint);font-size:13px}
-.pr{text-align:right;font-weight:800;white-space:nowrap}.pr s{display:block;color:var(--hint);font-weight:500;font-size:12.5px}
-.tag{display:inline-block;background:#ff3d6b;color:#0f1b3d;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;margin-top:3px}
-.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;padding:10px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--gline);font-size:14px;font-weight:600;color:var(--hint);text-align:center}
-.seg button.on{background:var(--card2);color:var(--text)}
-.field{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;margin-bottom:10px}
-.field input{flex:1;background:none;border:0;outline:0;height:100%;min-width:0}
-.field:focus-within,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.check{padding:12px 14px;margin-bottom:12px;font-size:14px;display:none;align-items:center;gap:10px}.check.show{display:flex}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%);z-index:6}
-.btn{display:block;width:100%;max-width:488px;margin:0 auto;height:54px;border-radius:18px;background:var(--brand);color:var(--ink);font-weight:800;font-size:18px;text-align:center}
-.btn:disabled{opacity:.4}.btn.ghost{background:var(--card2);color:var(--text);margin-top:12px}.inl{max-width:none;margin-top:10px}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 16px}.kv+.kv{border-top:1px solid var(--line)}
-.kv span:first-child{color:var(--hint)}.kv span:last-child{font-weight:700;text-align:right;word-break:break-all}
-.pay{padding:20px;text-align:center}.pay .n{font-size:28px;font-weight:800;margin:6px 0 12px;letter-spacing:.02em}
-.cd{display:inline-block;margin-top:12px;font-weight:700;color:var(--warn)}
-.note{font-size:13px;color:var(--hint);margin:10px 4px}
-.up{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer}.up input{display:none}
-.empty{padding:44px 20px;text-align:center;color:var(--hint)}.empty b{display:block;color:var(--text);margin-bottom:4px}
-.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.grid .svc:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:14px;text-align:left}.pi{width:44px;height:44px;flex:none}.pi svg{width:100%;height:100%}.sw{width:46px;height:28px;border-radius:99px;background:var(--card2);position:relative;flex:none}.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:var(--brand)}.sw.on:after{left:21px;background:var(--ink)}.modal{position:fixed;inset:0;background:rgba(10,19,48,.8);z-index:20;display:grid;place-items:center;padding:20px}.mbox{background:var(--glass2);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--gline);border-radius:28px;padding:26px 22px;max-width:360px;width:100%;text-align:center}:root[data-theme=dark] .btn:not(.ghost):not(.off){color:#fff}.hero em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.14em}.hero span{display:block;max-width:70%}.hero .pill{position:absolute;right:14px;bottom:14px;background:#ff3d6b;color:#0f1b3d;font-style:normal;font-weight:800;font-size:13.5px;padding:8px 12px;border-radius:99px;transform:rotate(-6deg);box-shadow:0 8px 20px rgba(255,61,107,.4)}.mi{width:60px;height:60px;border-radius:50%;background:#ff3d6b;color:#0f1b3d;display:grid;place-items:center;margin:0 auto 12px}.btn.off{background:var(--card2);color:var(--text);border:1px dashed var(--hint)}.notice{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:var(--brand);color:var(--ink);z-index:30;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:dn .3s ease-out}.notice i{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--brand);display:grid;place-items:center;flex:none}.notice b{display:block}.notice small{opacity:.9;font-size:13.5px}@keyframes dn{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}@media (prefers-reduced-motion:reduce){.notice{animation:none}}
-</style>
-</head>
-<body>
-<div id="app"></div><div class="toast" id="toast"></div>
-<script>
-(function(){
-var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand()}catch(e){}}
+<!DOCTYPE html> <!-- HTML5 page -->
+<html lang="en"> <!-- page root, English -->
+<head> <!-- page setup starts -->
+<meta charset="utf-8"> <!-- text encoding -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <!-- fit the phone screen and notches -->
+<title>Pay with Kerdox</title> <!-- page title -->
+<script src="https://telegram.org/js/telegram-web-app.js?64"></script> <!-- Telegram Mini App script -->
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet"> <!-- Jost and Instrument Serif fonts -->
+<style> /* all styles */
+:root{--bg:#f3f5fb;--card:#fff;--card2:#e6eaf6;--text:#0f1b3d;--hint:#505b80;--line:rgba(15,27,61,.1);--brand:#0f1b3d;--ink:#fff;--warn:#a80f33;--red:#e5383b;--sat:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));--sab:calc(max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px));--sal:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px));--sar:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px));--kb:0px;--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.84);--gline:rgba(255,255,255,.9);--bad:#b81d24;--info:#155a91;--ok:#11663a;--r:22px;box-sizing:border-box;padding-top:var(--sat);color-scheme:light} /* light theme colours, true red, safe areas and keyboard height */
+:root[data-theme=dark]{--bg:#0f1b3d;--card:#182a5c;--card2:#25397a;--text:#ffffff;--hint:#a3afd2;--line:rgba(255,255,255,.1);--brand:#ff3d6b;--ink:#0f1b3d;--warn:#ff9fb2;--glass:rgba(255,255,255,.07);--glass2:rgba(20,34,82,.62);--gline:rgba(255,255,255,.15);--bad:#ff9a9c;--info:#7fc0ff;--ok:#4fd08c;color-scheme:dark} /* dark theme colours */
+html{scroll-padding-top:var(--sat);scroll-padding-bottom:calc(110px + var(--sab))}html,body{overscroll-behavior-y:none} /* scroll margins and no rubber-banding */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent} /* predictable sizing, no tap flash */
+body{margin:0;background:var(--bg);color:var(--text);font:500 15.5px/1.4 Jost,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:calc(var(--tg-viewport-stable-height,100vh) - var(--sat))} /* base text and full height using Telegram's stable height */
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;text-align:inherit;touch-action:manipulation} /* form controls inherit fonts; no double-tap zoom delay */
+#app{max-width:520px;margin:0 auto;padding:14px calc(16px + var(--sar)) calc(120px + var(--sab)) calc(16px + var(--sal))} /* centred column with room for bars and safe areas */
+h1{font-size:28px;line-height:1.1;margin:4px 0;font-weight:800;letter-spacing:-.02em} /* main heading */
+h2{font-size:14px;color:var(--hint);font-weight:600;margin:22px 4px 8px} /* section heading */
+.sub{color:var(--hint);margin:0 0 14px} /* subtitle */
+.card{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--gline);border-radius:var(--r);box-shadow:0 8px 28px rgba(5,10,30,.18)}body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 38% at 100% 0,rgba(255,61,107,.34),transparent 70%),radial-gradient(70% 45% at 0 38%,rgba(70,105,230,.32),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(255,61,107,.18),transparent 70%),radial-gradient(45% 28% at 0 100%,rgba(229,56,59,.16),transparent 70%)}.uc{display:flex;gap:14px;align-items:center;padding:18px;margin:12px 0}.uc .big{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ff3d6b,#b3123a);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}.uc div{min-width:0;overflow-wrap:anywhere}.uc b{font-size:20px;display:block}.uc small{color:var(--hint);font-size:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.stat{padding:14px 16px;text-align:left}.stat b{display:block;font-size:20px}.stat small{color:var(--hint);font-size:13px}.opt{display:flex;align-items:center;gap:12px;padding:16px;width:100%}.opt+.opt{border-top:1px solid var(--gline)}.opt .grow{flex:1}.opt small{display:block;color:var(--hint);font-size:13px}.opt .ck{color:var(--brand);opacity:0}.opt.on .ck{opacity:1}.opt.dim{opacity:.5}.qa{display:block;width:100%;padding:16px}.qa+.qa{border-top:1px solid var(--gline)}.qa .qh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}.qa p{margin:10px 0 0;color:var(--hint);font-weight:500}.refbox{display:flex;align-items:center;gap:10px;padding:14px 16px;margin:10px 0;word-break:break-all;font-weight:700}.hero.ph{padding:16px 18px;margin:12px 0}.hero.ph b,.hero.ph span{max-width:100%}.hero.svh{display:flex;gap:14px;align-items:center;padding:16px 18px;margin:12px 0}.hero.svh b{max-width:100%;margin:0 0 2px;font-size:22px}.hero.svh span{max-width:100%}.hero .lg{opacity:1;flex:none;position:relative}.flag{display:inline-block;vertical-align:-.1em;width:1.15em;height:.78em;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)} /* frosted cards, background glows, profile, list and hero helpers */
+.hero{position:relative;overflow:hidden;padding:20px;margin:12px 0;color:#fff;border:0;background:linear-gradient(150deg,#2b4192,#17275a)} /* blue hero card */
+.hero:before{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(#ff3d6b,transparent 68%);opacity:.5} /* pink glow in the hero corner */
+.hero b{position:relative;display:block;font-size:22px;font-weight:800;line-height:1.15;margin-bottom:6px;max-width:80%} /* hero title */
+.hero span{position:relative;opacity:.85;font-size:14px} /* hero text */
+.promo{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:14px;background:#ff3d6b;color:#0f1b3d;border:0;width:100%} /* pink promo strip */
+.promo b{display:block;font-size:16px}.promo small{display:block} /* promo text lines */
+.promo i{width:42px;height:42px;border-radius:50%;background:#0f1b3d;color:#ff3d6b;display:grid;place-items:center;flex:none}.promo.dk{background:var(--card2);color:var(--text);border:1px solid var(--red)}.promo.dk i{background:var(--red);color:#fff} /* promo icon and red offline variant */
+.top{display:flex;align-items:center;justify-content:space-between} /* top row */
+.av{width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--ink);display:grid;place-items:center;font-weight:800;flex:none} /* round avatar */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} /* three-column service grid */
+.svc{padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13.5px} /* service tile */
+.svc i{width:50px;height:50px;border-radius:50%;overflow:hidden;display:block} /* service logo */
+.svc small{color:var(--hint);font-weight:500;font-size:11.5px;line-height:1.25}.svc small b{color:var(--text);font-size:13px} /* service price text */
+svg{display:block}.svc i svg,.lg svg{width:100%;height:100%} /* icon sizing */
+.row{display:flex;align-items:center;gap:12px;padding:14px;width:100%}.row+.row{border-top:1px solid var(--line)} /* list row */
+.row .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card2);flex:none;overflow:hidden} /* row icon box */
+.row .grow{flex:1;min-width:0}.row small{display:block;color:var(--hint);font-size:13px} /* row text */
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap} /* status chip */
+.s-awaiting{background:rgba(232,176,74,.18);color:var(--warn)}.s-submitted,.s-pending{background:rgba(70,150,230,.16);color:var(--info)} /* awaiting and in-progress chip colours */
+.s-done{background:rgba(47,191,113,.16);color:var(--ok)}.s-rejected,.s-expired{background:rgba(229,56,59,.16);color:var(--bad)} /* done, rejected and expired chip colours */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));width:min(380px,calc(100% - 28px));display:flex;gap:2px;padding:6px;border-radius:30px;background:var(--glass2);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--gline);box-shadow:0 12px 32px rgba(5,10,30,.3);z-index:5} /* floating frosted tab bar */
+.tabs button{position:relative;min-height:48px;flex:1;padding:8px 0 6px;border-radius:24px;font-size:11.5px;font-weight:600;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:3px} /* tab button, at least 48px tall */
+.tabs button.on{background:var(--brand);color:var(--ink)} /* active tab */
+.back{width:44px;height:44px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--gline);display:grid;place-items:center} /* 44px back button */
+.lg{width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none} /* large logo */
+.head{display:flex;gap:14px;align-items:center;margin:14px 0 6px} /* header row */
+.from{color:var(--hint);font-size:13.5px;margin:0 0 4px}.from b{color:var(--text);font-size:16px} /* starting-price line */
+.plan{display:flex;align-items:center;gap:12px;padding:14px;width:100%;margin-bottom:10px;border:2px solid transparent} /* plan card */
+.plan.sel{border-color:var(--brand)}.plan.off{opacity:.6;cursor:default}.plan.off small{color:var(--bad)}.plan .grow{flex:1;min-width:0} /* selected and out-of-stock plans */
+.plan b{font-size:16px}.plan small{display:block;color:var(--hint);font-size:13px} /* plan text */
+.pr{text-align:right;font-weight:800;white-space:nowrap}.pr s{display:block;color:var(--hint);font-weight:500;font-size:12.5px} /* plan price */
+.tag{display:inline-block;background:#ff3d6b;color:#0f1b3d;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;margin-top:3px} /* discount tag */
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;min-height:44px;padding:10px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--gline);font-size:14px;font-weight:600;color:var(--hint);text-align:center} /* gift or self switch, 44px tall */
+.seg button.on{background:var(--card2);color:var(--text)} /* active switch side */
+.field{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;margin-bottom:10px} /* input box */
+.field input{flex:1;background:none;border:0;outline:0;height:100%;min-width:0;font-size:16px} /* 16px input text stops iPhone zooming */
+.field:focus-within,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px} /* visible focus ring */
+.check{padding:12px 14px;margin-bottom:12px;font-size:14px;display:none;align-items:center;gap:10px}.check.show{display:flex} /* recipient check card */
+.bar{position:fixed;left:0;right:0;bottom:var(--kb);pointer-events:none;padding:26px calc(16px + var(--sar)) calc(14px + var(--sab)) calc(16px + var(--sal));background:linear-gradient(transparent,var(--bg) 35%);z-index:6} /* sticky bottom bar; only its button catches taps */
+.btn{display:block;width:100%;max-width:488px;margin:0 auto;min-height:54px;padding:8px 14px;line-height:1.25;border-radius:18px;background:var(--brand);color:var(--ink);font-weight:800;font-size:19px;text-align:center}.bar .btn{pointer-events:auto}.kb .bar{padding-top:10px;padding-bottom:10px} /* main button, large bold text for contrast */
+.btn:disabled{background:var(--card2);color:var(--hint);cursor:default}.btn.ghost{background:var(--card2);color:var(--text);margin-top:12px}.inl{max-width:none;margin-top:10px} /* solid disabled and ghost buttons */
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 16px}.kv+.kv{border-top:1px solid var(--line)} /* receipt line */
+.kv span:first-child{color:var(--hint)}.kv span:last-child{font-weight:700;text-align:right;word-break:break-all} /* receipt label and value */
+.pay{padding:20px;text-align:center}.pay .n{font-size:28px;font-weight:800;margin:6px 0 12px;letter-spacing:.02em} /* payment card */
+.cd{display:inline-block;margin-top:12px;font-weight:700;color:var(--warn)} /* countdown */
+.note{font-size:13px;color:var(--hint);margin:10px 4px} /* small print */
+.up{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer} /* screenshot picker */
+.empty{padding:44px 20px;text-align:center;color:var(--hint)}.empty b{display:block;color:var(--text);margin-bottom:4px} /* empty state */
+.toast{position:fixed;left:50%;bottom:calc(110px + var(--sab) + var(--kb));max-width:calc(100% - 32px);width:max-content;text-align:center;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.grid .svc:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:14px;text-align:left}.pi{width:44px;height:44px;flex:none}.pi svg{width:100%;height:100%}.sw{width:46px;height:28px;border-radius:99px;background:var(--card2);position:relative;flex:none}.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:var(--brand)}.sw.on:after{left:21px;background:var(--ink)}.modal{position:fixed;inset:0;background:rgba(10,19,48,.8);z-index:20;overflow:auto;display:grid;place-items:center;padding:20px}.mbox{background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--gline);border-radius:28px;padding:26px 22px;max-width:360px;width:100%;text-align:center}:root[data-theme=dark] .btn:not(.ghost):not(.off):not(:disabled){color:#fff}.hero em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.14em}.hero span{display:block;max-width:70%}.hero .pill{position:absolute;right:14px;bottom:14px;background:#ff3d6b;color:#0f1b3d;font-style:normal;font-weight:800;font-size:13.5px;padding:8px 12px;border-radius:99px;transform:rotate(-6deg);box-shadow:0 8px 20px rgba(255,61,107,.4)}.mi{width:60px;height:60px;border-radius:50%;background:#ff3d6b;color:#0f1b3d;display:grid;place-items:center;margin:0 auto 12px}.btn.off{background:var(--card2);color:var(--text);border:1px dashed var(--red)}.notice{position:fixed;top:calc(10px + var(--sat));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:flex;gap:4px;align-items:center;padding:6px 6px 6px 14px;border-radius:20px;background:var(--brand);color:var(--ink);z-index:30;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:dn .25s ease-out} /* pop-up message, switch, offline popup and hero extras */
+.nmain{flex:1;display:flex;gap:12px;align-items:center;padding:6px 0;min-height:44px}.nx{width:44px;height:44px;flex:none;text-align:center;font-size:16px} /* back-online notice buttons */
+.notice i{position:relative;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--brand);display:grid;place-items:center;flex:none}.notice i:after,.dot{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff}.notice i:after{top:0;right:0}.dot{top:6px;left:calc(50% + 8px)} /* notice icon and red notification dots */
+.noticed #app{padding-top:100px}.notice b{display:block}.notice small{display:block;font-size:13.5px}@keyframes dn{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}} /* notice text and slide-in */
+.toast.err{background:#b81d24;color:#fff}.up{position:relative}.up input{display:block;position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:2px solid var(--brand);outline-offset:2px} /* red error message and reachable file input */
+button,.up{transition:transform .15s ease-out,opacity .15s ease-out}button:active:not(:disabled),.up:active{transform:scale(.97);opacity:.88}.tabs button:active{transform:scale(.94)} /* short press feedback */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root,:root[data-theme]{--glass:var(--card);--glass2:var(--card)}} /* solid cards where blur is unsupported */
+:root.lowfx,:root.lowfx[data-theme]{--glass:var(--card);--glass2:var(--card)}.lowfx *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important} /* lighter effects on weak Android phones */
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}button:active:not(:disabled),.up:active{transform:none}} /* no movement for reduced-motion users */
+</style> <!-- end of styles -->
+</head> <!-- end of head -->
+<body> <!-- visible page -->
+<div id="app"></div><div class="toast" id="toast" role="status"></div> <!-- screen container and pop-up message area -->
+<script> // app code starts
+(function(){ // private scope for the app
+var tg=window.Telegram&&window.Telegram.WebApp; // Telegram object, missing in a normal browser
+if(tg){try{tg.ready();tg.expand()}catch(e){}} // tell Telegram we are ready and open full height
 var RATE=155,MARGIN=1.12,DISC=0.1,PAY='09 12 34 56 78'; /* placeholders: edit from admin later */
-var S={tab:'home',view:null,svc:null,plan:null,mode:'other',val:'',ok:false,orders:[],cur:null,left:1800,theme:'dark',offline:false,modal:0,waiting:false,notice:0,resume:null,open:'',notif:true,loading:0,fail:0,busy:0},timer,dbt;
-var API='https://dfoectovwmoojphbfjws.supabase.co/functions/v1/api',LIVE=!!(tg&&tg.initData),ME=null,HOLD=30;
-var ERR={out_of_stock:'Sorry, that plan is out of stock.',bad_recipient:'Check the username or number and try again.',too_many:'You have too many unpaid orders. Finish them or wait for them to expire.',expired:'This order expired. Please start a new one.',txn_used:'That transaction number was already used.',bad_txn:'Enter the transaction number from your SMS.',network:'No connection. Please try again.',not_found:'Not found. Please try again.'};
-function api(a,b){var o=b||{};o.action=a;o.initData=tg.initData;return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok&&!j.error)j.error='server';return j})}).catch(function(){return {error:'network'}})}
-function mapOrder(o){return {id:o.id,svc:o.service_id,planLabel:o.plan_label,price:o.price_etb,orig:o.orig_price_etb||0,forUser:o.recipient?(ME&&o.recipient_tg_id===ME.id?'Myself':o.recipient):'',status:o.status,ts:Date.parse(o.created_at),txn:o.txn_number||''}}
-function mapSvc(x){return {id:x.id,name:x.name,short:x.short_name,logo:LOGO[x.id],tag:x.tag||'',input:x.input_kind||'',disc:x.discount_pct>0?1:0,plans:x.plans.map(function(p,i){return {id:p.id,l:p.label,sub:p.sub,etb:p.price_etb,off:p.off_pct||0,stock:p.in_stock,g:p.grp||undefined,ic:x.id==='tg'?i+1:x.id==='st'?'s':undefined}})}}
-function load(d){ME=d.user;PAY=d.pay_number||PAY;HOLD=d.hold_minutes||30;S.offline=!!d.offline;S.notif=!d.user||d.user.notify!==false;SV=d.services.map(mapSvc);S.orders=d.orders.map(mapOrder)}
-function init(){S.loading=1;S.fail=0;render();api('init').then(function(d){S.loading=0;if(d.error){S.fail=1;render();return}load(d);render()})}
-function refresh(){api('orders').then(function(d){if(d.orders){S.orders=d.orders.map(mapOrder);if(!S.view&&S.tab==='tx')render()}})}
-function orderLive(el){var s=S.svc,p=S.plan;if(!p||S.busy)return;S.busy=1;el.textContent='Please wait…';
- api('order',{plan_id:p.id,recipient:s.input==='user'?(S.mode==='self'?'self':S.val):s.input==='phone'?S.val:''}).then(function(d){S.busy=0;
-  if(d.offline){S.offline=true;S.waiting=true;S.resume={svc:s.id,plan:p.id,val:S.val,mode:S.mode,ok:S.ok};S.modal=1;render();return}
-  if(d.error){toast(ERR[d.error]||'Something went wrong. Please try again.');render();return}
-  nav(function(){S.cur=mapOrder(d.order);S.left=Math.max(0,d.left_seconds||HOLD*60);S.view='pay'})})}
-function proofLive(t){if(S.busy)return;S.busy=1;api('proof',{order_id:S.cur.id,txn:t}).then(function(d){S.busy=0;
- if(d.error){toast(ERR[d.error]||'Could not submit. Please try again.');if(d.error==='expired'){S.cur.status='expired';S.view='receipt';render()}return}
- nav(function(){S.cur=mapOrder(d.order);S.orders=S.orders.filter(function(o){return o.id!==S.cur.id});S.orders.unshift(S.cur);S.view='receipt';S.tab='tx'})})}
-var mq=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)');
-function theme(){var t=S.theme==='auto'?(tg&&tg.colorScheme?tg.colorScheme:(mq&&mq.matches?'dark':'light')):S.theme;document.documentElement.setAttribute('data-theme',t)}
-var IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',pk:'<rect x="7" y="2.5" width="10" height="19" rx="2.8"/><path d="M10.5 18.5h3"/>',rc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bk:'<path d="M15 5l-7 7 7 7"/>',rt:'<path d="M9 5l7 7-7 7"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',gl:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',hp:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',dc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',ch:'<path d="M4 5h16v11H9l-5 4z"/>',cp:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',cl:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mo:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',ck:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dn:'<path d="M5 9l7 7 7-7"/>'};
-function I(n,s){s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
+var S={tab:'home',view:null,svc:null,plan:null,mode:'other',val:'',ok:false,orders:[],cur:null,theme:'dark',offline:false,modal:0,waiting:false,notice:0,resume:null,open:'',notif:true,loading:0,fail:0,busy:0,hist:[],screen:'',visit:0,navAt:0,wasModal:0,until:0,holds:{},txns:{},shot:'',checking:false,saving:0,slow:0,proving:{}},timer=0,slowT=0,dbt; // everything the screen depends on
+var API='https://dfoectovwmoojphbfjws.supabase.co/functions/v1/api',LIVE=!!(tg&&tg.initData),ME=null,HOLD=30; // backend address, live flag, user and hold time
+var ERR={out_of_stock:'Sorry, that plan is out of stock.',bad_recipient:'Check the username or number and try again.',too_many:'You have too many unpaid orders. Finish them or wait for them to expire.',expired:'This order expired. Please start a new one.',txn_used:'That transaction number was already used.',bad_txn:'Enter the transaction number from your SMS.',network:'No connection. Please try again.',not_found:'Not found. Please try again.',timeout:'No answer yet. Check Orders before trying again.'}; // friendly error messages
+function api(a,b){var o=b||{};o.action=a;o.initData=tg.initData;return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok&&!j.error)j.error='server';return j})}).catch(function(){return {error:'network'}})} // the single backend call (unchanged)
+function mapOrder(o){return {id:o.id,svc:o.service_id,planLabel:o.plan_label,price:o.price_etb,orig:o.orig_price_etb||0,forUser:o.recipient?(ME&&o.recipient_tg_id===ME.id?'Myself':o.recipient):'',status:o.status,ts:Date.parse(o.created_at),txn:o.txn_number||''}} // turns a server order into a screen order (unchanged)
+function mapSvc(x){return {id:x.id,name:x.name,short:x.short_name,logo:LOGO[x.id],tag:x.tag||'',input:x.input_kind||'',disc:x.discount_pct>0?1:0,plans:x.plans.map(function(p,i){return {id:p.id,l:p.label,sub:p.sub,etb:p.price_etb,off:p.off_pct||0,stock:p.in_stock,g:p.grp||undefined,ic:x.id==='tg'?i+1:x.id==='st'?'s':undefined}})}} // turns a server service into a screen service (unchanged)
+function load(d){ME=d.user;PAY=d.pay_number||PAY;HOLD=d.hold_minutes||30;S.offline=!!d.offline;S.notif=!d.user||d.user.notify!==false;SV=d.services.map(mapSvc);S.orders=d.orders.map(mapOrder)} // stores the start-up data (unchanged)
+function init(){S.loading=1;S.fail=0;render();api('init').then(function(d){S.loading=0;if(d.error){S.fail=1;render();return}load(d);render()})} // first load (unchanged)
+function refresh(){api('orders').then(function(d){if(d.orders){S.orders=d.orders.map(mapOrder);if(!S.view&&S.tab==='tx')render()}})} // reloads the order list (unchanged)
+var mq=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)'); // system dark-mode setting
+function theme(){var t=S.theme==='auto'?(tg&&tg.colorScheme?tg.colorScheme:(mq&&mq.matches?'dark':'light')):S.theme;document.documentElement.setAttribute('data-theme',t);if(tg){var c=t==='dark'?'#0f1b3d':'#f3f5fb';try{tg.setHeaderColor(c);tg.setBackgroundColor(c)}catch(e){}}} // applies the theme and matches Telegram's own bars
+var IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',pk:'<rect x="7" y="2.5" width="10" height="19" rx="2.8"/><path d="M10.5 18.5h3"/>',rc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bk:'<path d="M15 5l-7 7 7 7"/>',rt:'<path d="M9 5l7 7-7 7"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',gl:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',hp:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',dc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',ch:'<path d="M4 5h16v11H9l-5 4z"/>',cp:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',cl:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mo:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',ck:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dn:'<path d="M5 9l7 7 7-7"/>'}; // line icon shapes
+function I(n,s){s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'} // draws one icon
 /* Simplified redraws of brand marks. Replace with official brand-kit files before launch. */
-var FLAG='<svg class="flag" viewBox="0 0 24 16" role="img" aria-label="Ethiopia flag"><rect width="24" height="5.4" fill="#078930"/><rect y="5.3" width="24" height="5.4" fill="#fcdd09"/><rect y="10.6" width="24" height="5.4" fill="#da121a"/><circle cx="12" cy="8" r="3.7" fill="#0f47af"/><path d="M12 5.3l.75 2h2.1l-1.7 1.25.65 2-1.8-1.25-1.8 1.25.65-2-1.7-1.25h2.1z" fill="#fcdd09"/></svg>';
-var LOGO={
-tg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#2aabee"/><path fill="#fff" transform="translate(12.4 12.6) scale(.95)" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>',
-gpt:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#10a37f"/><g fill="none" stroke="#fff" stroke-width="2.4"><rect x="15.5" y="9.5" width="17" height="29" rx="8.5"/><rect x="15.5" y="9.5" width="17" height="29" rx="8.5" transform="rotate(60 24 24)"/><rect x="15.5" y="9.5" width="17" height="29" rx="8.5" transform="rotate(120 24 24)"/></g></svg>',
-gem:'<svg viewBox="0 0 48 48"><defs><linearGradient id="gg" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><circle cx="24" cy="24" r="23.2" fill="#fff" stroke="#dbe3f3" stroke-width="1.6"/><path fill="url(#gg)" d="M24 8C25.3 17.5 30.5 22.7 40 24 30.5 25.3 25.3 30.5 24 40 22.7 30.5 17.5 25.3 8 24 17.5 22.7 22.7 17.5 24 8z"/></svg>',
-cl:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#d97757"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M24 10v28"/><path d="M24 10v28" transform="rotate(45 24 24)"/><path d="M24 10v28" transform="rotate(90 24 24)"/><path d="M24 10v28" transform="rotate(135 24 24)"/></g></svg>',
-cc:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#0c0c0c"/><path d="M13 17l11 7-11 7M24 17l11 7-11 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-tel:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#ff3d6b"/><g fill="none" stroke="#0f1b3d" stroke-width="2.6" stroke-linecap="round"><path d="M13 20a15 15 0 0 1 22 0M17.5 24.5a9 9 0 0 1 13 0"/></g><circle cx="24" cy="30" r="2.2" fill="#0f1b3d"/></svg>',
-st:'<svg viewBox="0 0 48 48"><defs><linearGradient id="sg" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9d00"/><stop offset="1" stop-color="#ffd84d"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#sg)"/><path fill="#0f1b3d" d="M24 10l4.3 9 9.7 1.2-7.2 6.7 1.9 9.6L24 31.6 15.3 36.5l1.9-9.6L10 20.2 19.7 19z"/></svg>'};
-function BADGE(t){var C={1:['#ffd0da','#ff8f9f'],2:['#ff6a85','#ff3d6b'],3:['#ff3d6b','#b3123a'],s:['#ffd84d','#ff9d00']}[t],n=t==='s'?2:t,dk=(t===1||t==='s')?'#0f1b3d':'#fff';
-return '<svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="b'+t+'" x1="0" y1="44" x2="44" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+C[0]+'"/><stop offset="1" stop-color="'+C[1]+'"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#b'+t+')"/><path fill="'+dk+'" d="M22 9l3.9 8.2 9 1.1-6.6 6.2 1.7 8.9L22 29l-8 4.4 1.7-8.9-6.6-6.2 9-1.1z"/>'+(n>=2?'<path fill="'+dk+'" opacity=".85" d="M36 8l.9 2.2 2.2.9-2.2.9L36 14.2l-.9-2.2-2.2-.9 2.2-.9z"/>':'')+(n>=3?'<path fill="'+dk+'" opacity=".85" d="M8 31l.7 1.8 1.8.7-1.8.7L8 36l-.7-1.8-1.8-.7 1.8-.7z"/>':'')+'</svg>'}
+var FLAG='<svg class="flag" viewBox="0 0 24 16" role="img" aria-label="Ethiopia flag"><rect width="24" height="5.4" fill="#078930"/><rect y="5.3" width="24" height="5.4" fill="#fcdd09"/><rect y="10.6" width="24" height="5.4" fill="#da121a"/><circle cx="12" cy="8" r="3.7" fill="#0f47af"/><path d="M12 5.3l.75 2h2.1l-1.7 1.25.65 2-1.8-1.25-1.8 1.25.65-2-1.7-1.25h2.1z" fill="#fcdd09"/></svg>'; // Ethiopian flag drawing
+var LOGO={ // brand logo drawings
+tg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#2aabee"/><path fill="#fff" transform="translate(12.4 12.6) scale(.95)" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>', // Telegram logo
+gpt:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#10a37f"/><g fill="none" stroke="#fff" stroke-width="2.4"><rect x="15.5" y="9.5" width="17" height="29" rx="8.5"/><rect x="15.5" y="9.5" width="17" height="29" rx="8.5" transform="rotate(60 24 24)"/><rect x="15.5" y="9.5" width="17" height="29" rx="8.5" transform="rotate(120 24 24)"/></g></svg>', // ChatGPT logo
+gem:'<svg viewBox="0 0 48 48"><defs><linearGradient id="gg" x1="8" y1="40" x2="40" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><circle cx="24" cy="24" r="23.2" fill="#fff" stroke="#dbe3f3" stroke-width="1.6"/><path fill="url(#gg)" d="M24 8C25.3 17.5 30.5 22.7 40 24 30.5 25.3 25.3 30.5 24 40 22.7 30.5 17.5 25.3 8 24 17.5 22.7 22.7 17.5 24 8z"/></svg>', // Gemini logo
+cl:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#d97757"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M24 10v28"/><path d="M24 10v28" transform="rotate(45 24 24)"/><path d="M24 10v28" transform="rotate(90 24 24)"/><path d="M24 10v28" transform="rotate(135 24 24)"/></g></svg>', // Claude logo
+cc:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#0c0c0c"/><path d="M13 17l11 7-11 7M24 17l11 7-11 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', // CapCut logo
+tel:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#ff3d6b"/><g fill="none" stroke="#0f1b3d" stroke-width="2.6" stroke-linecap="round"><path d="M13 20a15 15 0 0 1 22 0M17.5 24.5a9 9 0 0 1 13 0"/></g><circle cx="24" cy="30" r="2.2" fill="#0f1b3d"/></svg>', // telecom logo
+st:'<svg viewBox="0 0 48 48"><defs><linearGradient id="sg" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9d00"/><stop offset="1" stop-color="#ffd84d"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#sg)"/><path fill="#0f1b3d" d="M24 10l4.3 9 9.7 1.2-7.2 6.7 1.9 9.6L24 31.6 15.3 36.5l1.9-9.6L10 20.2 19.7 19z"/></svg>'}; // Stars logo
+function BADGE(t){var C={1:['#ffd0da','#ff8f9f'],2:['#ff6a85','#ff3d6b'],3:['#ff3d6b','#b3123a'],s:['#ffd84d','#ff9d00']}[t],n=t==='s'?2:t,dk=(t===1||t==='s')?'#0f1b3d':'#fff'; // plan badge colours
+return '<svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="b'+t+'" x1="0" y1="44" x2="44" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+C[0]+'"/><stop offset="1" stop-color="'+C[1]+'"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#b'+t+')"/><path fill="'+dk+'" d="M22 9l3.9 8.2 9 1.1-6.6 6.2 1.7 8.9L22 29l-8 4.4 1.7-8.9-6.6-6.2 9-1.1z"/>'+(n>=2?'<path fill="'+dk+'" opacity=".85" d="M36 8l.9 2.2 2.2.9-2.2.9L36 14.2l-.9-2.2-2.2-.9 2.2-.9z"/>':'')+(n>=3?'<path fill="'+dk+'" opacity=".85" d="M8 31l.7 1.8 1.8.7-1.8.7L8 36l-.7-1.8-1.8-.7 1.8-.7z"/>':'')+'</svg>'} // plan badge drawing
 /* Mock catalog. ETB for AI plans = USD x RATE x MARGIN, rounded. Telecom prices are samples: verify with Ethio telecom. */
-function P(id,l,sub,usd,o){var r={id:id,l:l,sub:sub,usd:usd,stock:true};for(var k in o)r[k]=o[k];return r}
-function T(id,g,l,sub,etb){return {id:id,g:g,l:l,sub:sub,etb:etb,stock:true}}
-var SV=[
-{id:'tg',name:'Telegram Premium',short:'TG Premium',logo:LOGO.tg,tag:'Gift it to anyone or activate your own account',input:'user',plans:[
- {id:'t3',l:'3 months',sub:'Premium for 3 months',etb:3075,off:20,ic:1,stock:true},
- {id:'t6',l:'6 months',sub:'Premium for 6 months',etb:4101,off:47,ic:2,stock:true},
- {id:'t12',l:'12 months',sub:'Premium for 12 months',etb:7435,off:51,ic:3,stock:true}]},
-{id:'st',name:'Telegram Stars',short:'TG Stars',logo:LOGO.st,tag:'Stars sent straight to a Telegram account',input:'user',plans:[
- P('s1','50 Stars','A small first top-up',0.88,{ic:'s'}),P('s2','100 Stars','Everyday top-up',1.7,{ic:'s'}),P('s3','250 Stars','Popular pack',4.25,{ic:'s'}),
- P('s4','500 Stars','Better value per Star',7.72,{ic:'s'}),P('s5','1,000 Stars','Best for regular use',15.44,{ic:'s'}),P('s6','2,500 Stars','For heavy users and creators',38.57,{ic:'s'})]},
-{id:'gpt',name:'ChatGPT',short:'ChatGPT',logo:LOGO.gpt,tag:'You get a code or link to redeem on your own account',plans:[
- P('g1','Go','More messages, uploads and images',8),P('g2','Plus','Advanced reasoning, Codex, ad-free',20),
- P('g3','Pro 5x','5x more usage than Plus',100),P('g4','Pro 20x','20x more usage than Plus',200)]},
-{id:'gem',name:'Google Gemini',short:'Gemini',logo:LOGO.gem,tag:'Google AI plans, redeemed on your own account',plans:[
- P('m1','AI Plus','5 TB storage, 2x higher limits',7.99),P('m2','AI Pro','Deep Research, 5 TB storage, Flow',19.99),
- P('m3','AI Ultra 5x','5x Pro limits, Deep Think',99.99),P('m4','AI Ultra 20x','20x Pro limits, Deep Think',199.99,{stock:false})]},
-{id:'cl',name:'Claude',short:'Claude',logo:LOGO.cl,tag:'Claude plans, redeemed on your own account',plans:[
- P('c1','Pro','Claude Code, Cowork, more usage',20),P('c2','Max 5x','5x more usage than Pro',100),P('c3','Max 20x','20x more usage than Pro',200)]},
-{id:'cc',name:'CapCut',short:'CapCut',logo:LOGO.cc,tag:'Video editing plans, redeemed on your own account',plans:[
- P('p1','Standard monthly','Core editing tools',9.99),P('p2','Pro monthly','4K export, full AI tools',19.99),P('p3','Pro yearly','12 months, saves about 25%',179.99)]},
-{id:'tel',name:'Ethio telecom packages',short:'Data & Voice',logo:LOGO.tel,tag:'Top up any Ethio telecom number. 10% off when you pay with Telebirr',input:'phone',disc:1,plans:[
- T('e1','Voice','120 min','+ 1 GB bonus data',50),T('e2','Voice','300 min','+ 1 GB bonus data',75),T('e3','Voice','450 min','+ 2 GB bonus data',100),
- T('e4','Data','650 MB','+ 1 GB bonus data',60),T('e5','Data','2 GB','+ 2 GB bonus data',100),
- T('e6','Voice + Data','300 min + 2 GB','+ 3 GB bonus data',150),
- T('e7','Unlimited','Weekly unlimited data','7 days',550),T('e8','Unlimited','Monthly unlimited voice','30 days',999),
- T('e9','Unlimited','Monthly unlimited data','30 days',1800),T('e10','Unlimited','Monthly unlimited voice + data','30 days',2375)]}];
-var LABEL={awaiting:'Awaiting payment',submitted:'Payment submitted',pending:'Pending',done:'Done',rejected:'Rejected',expired:'Expired'},NEXT={submitted:'pending',pending:'done'};
-function $(s){return document.querySelector(s)}
-function fmt(n){return n.toLocaleString('en-US')}
-function base(p){return p.etb||Math.round(p.usd*RATE*MARGIN/5)*5}
-function fin(s,p){return s.disc?Math.round(base(p)*(1-DISC)):base(p)}
-function minp(s){return Math.min.apply(null,s.plans.map(function(p){return fin(s,p)}))}
-function get(id){return SV.filter(function(s){return s.id===id})[0]}
-function toast(m){var t=$('#toast');t.textContent=m;t.className='toast show';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className='toast'},1800)}
-function code(){return '#'+Math.random().toString(36).slice(2,7).toUpperCase()}
-function mm(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
-function when(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
-function hap(){try{tg&&tg.HapticFeedback.impactOccurred('light')}catch(e){}}
-function nav(fn){hap();fn();render();window.scrollTo(0,0)}
-function offb(){return S.offline?'<div class="card promo dk"><i>'+I('mo',20)+'</i><span><b>We are offline right now</b><small>You can browse, but new orders are paused until we are back.</small></span></div>':''}
-function canOrder(){var s=S.svc;return !!S.plan&&(!s.input||(s.input==='user'&&(S.mode==='self'||S.ok))||(s.input==='phone'&&S.ok))}
+function P(id,l,sub,usd,o){var r={id:id,l:l,sub:sub,usd:usd,stock:true};for(var k in o)r[k]=o[k];return r} // builds a dollar-priced preview plan
+function T(id,g,l,sub,etb){return {id:id,g:g,l:l,sub:sub,etb:etb,stock:true}} // builds a birr-priced preview plan
+var SV=[ // preview catalog starts
+{id:'tg',name:'Telegram Premium',short:'TG Premium',logo:LOGO.tg,tag:'Gift it to anyone or activate your own account',input:'user',plans:[ // Telegram Premium
+ {id:'t3',l:'3 months',sub:'Premium for 3 months',etb:3075,off:20,ic:1,stock:true}, // 3 month plan
+ {id:'t6',l:'6 months',sub:'Premium for 6 months',etb:4101,off:47,ic:2,stock:true}, // 6 month plan
+ {id:'t12',l:'12 months',sub:'Premium for 12 months',etb:7435,off:51,ic:3,stock:true}]}, // 12 month plan
+{id:'st',name:'Telegram Stars',short:'TG Stars',logo:LOGO.st,tag:'Stars sent straight to a Telegram account',input:'user',plans:[ // Telegram Stars
+ P('s1','50 Stars','A small first top-up',0.88,{ic:'s'}),P('s2','100 Stars','Everyday top-up',1.7,{ic:'s'}),P('s3','250 Stars','Popular pack',4.25,{ic:'s'}), // small star packs
+ P('s4','500 Stars','Better value per Star',7.72,{ic:'s'}),P('s5','1,000 Stars','Best for regular use',15.44,{ic:'s'}),P('s6','2,500 Stars','For heavy users and creators',38.57,{ic:'s'})]}, // large star packs
+{id:'gpt',name:'ChatGPT',short:'ChatGPT',logo:LOGO.gpt,tag:'You get a code or link to redeem on your own account',plans:[ // ChatGPT
+ P('g1','Go','More messages, uploads and images',8),P('g2','Plus','Advanced reasoning, Codex, ad-free',20), // Go and Plus
+ P('g3','Pro 5x','5x more usage than Plus',100),P('g4','Pro 20x','20x more usage than Plus',200)]}, // Pro plans
+{id:'gem',name:'Google Gemini',short:'Gemini',logo:LOGO.gem,tag:'Google AI plans, redeemed on your own account',plans:[ // Gemini
+ P('m1','AI Plus','5 TB storage, 2x higher limits',7.99),P('m2','AI Pro','Deep Research, 5 TB storage, Flow',19.99), // Plus and Pro
+ P('m3','AI Ultra 5x','5x Pro limits, Deep Think',99.99),P('m4','AI Ultra 20x','20x Pro limits, Deep Think',199.99,{stock:false})]}, // Ultra plans
+{id:'cl',name:'Claude',short:'Claude',logo:LOGO.cl,tag:'Claude plans, redeemed on your own account',plans:[ // Claude
+ P('c1','Pro','Claude Code, Cowork, more usage',20),P('c2','Max 5x','5x more usage than Pro',100),P('c3','Max 20x','20x more usage than Pro',200)]}, // Claude plans
+{id:'cc',name:'CapCut',short:'CapCut',logo:LOGO.cc,tag:'Video editing plans, redeemed on your own account',plans:[ // CapCut
+ P('p1','Standard monthly','Core editing tools',9.99),P('p2','Pro monthly','4K export, full AI tools',19.99),P('p3','Pro yearly','12 months, saves about 25%',179.99)]}, // CapCut plans
+{id:'tel',name:'Ethio telecom packages',short:'Data & Voice',logo:LOGO.tel,tag:'Top up any Ethio telecom number. 10% off when you pay with Telebirr',input:'phone',disc:1,plans:[ // Ethio telecom
+ T('e1','Voice','120 min','+ 1 GB bonus data',50),T('e2','Voice','300 min','+ 1 GB bonus data',75),T('e3','Voice','450 min','+ 2 GB bonus data',100), // voice packs
+ T('e4','Data','650 MB','+ 1 GB bonus data',60),T('e5','Data','2 GB','+ 2 GB bonus data',100), // data packs
+ T('e6','Voice + Data','300 min + 2 GB','+ 3 GB bonus data',150), // combined pack
+ T('e7','Unlimited','Weekly unlimited data','7 days',550),T('e8','Unlimited','Monthly unlimited voice','30 days',999), // unlimited weekly and voice
+ T('e9','Unlimited','Monthly unlimited data','30 days',1800),T('e10','Unlimited','Monthly unlimited voice + data','30 days',2375)]}]; // unlimited data and combined
+var LABEL={awaiting:'Awaiting payment',submitted:'Payment submitted',pending:'Pending',done:'Done',rejected:'Rejected',expired:'Expired'},NEXT={submitted:'pending',pending:'done'}; // status names and preview status order
+/* pure:start */ // pure helpers below have no DOM access, so tests can run them
+function validRecipient(kind,v){return kind==='phone'?/^(09|07)\d{8}$/.test(v):/^[a-z][a-z0-9_]{4,31}$/i.test(v)} // checks the shape of a phone number or username
+function cta(c){ // works out what the sticky order button should say and do
+ if(c.busy)return {label:'Please wait…',disabled:true}; // a request is already on its way
+ if(c.offline){if(!c.plan)return {label:'Choose a plan to be notified',disabled:true}; // the waiting list needs a plan
+  return {label:c.waiting?'✓ We will message you when we are back':'Offline · notify me when we are back',disabled:false}} // offline wording
+ if(!c.plan)return {label:'Choose a plan',disabled:true}; // nothing picked yet
+ if((c.input==='phone'||(c.input==='user'&&c.mode!=='self'))&&!c.ok){ // a recipient is needed and not yet accepted
+  if(!c.val)return {label:c.input==='phone'?'Enter a phone number':'Enter a username',disabled:true}; // field is empty
+  if(c.checking)return {label:'Checking…',disabled:true}; // still waiting for the check
+  return {label:c.input==='phone'?'Check the number':'Check the username',disabled:true}} // typed but not valid
+ return {label:'Pay and Order · '+c.price.toLocaleString('en-US')+' ETB',disabled:false}} // ready to order
+function secondsLeft(until,now){return Math.max(0,Math.ceil((until-now)/1000))} // whole seconds until a deadline, never negative
+function keyboardInset(full,visible,top){var k=Math.round(full-visible-top);return k>120?k:0} // pixels hidden by the keyboard; small changes are ignored
+function isLowEnd(ua){return /Telegram-Android\/.*;\s*LOW\)/.test(ua)} // Telegram marks weak Android phones as LOW
+/* pure:end */ // end of the pure helpers
+var lowfx=isLowEnd(navigator.userAgent);if(lowfx)document.documentElement.classList.add('lowfx'); // lighter effects on weak phones
+function $(s){return document.querySelector(s)} // shortcut for finding one element
+function fmt(n){return n.toLocaleString('en-US')} // adds thousands separators
+function base(p){return p.etb||Math.round(p.usd*RATE*MARGIN/5)*5} // list price in birr
+function fin(s,p){return s.disc?Math.round(base(p)*(1-DISC)):base(p)} // price after any Telebirr discount
+function minp(s){return Math.min.apply(null,s.plans.map(function(p){return fin(s,p)}))} // cheapest plan of a service
+function get(id){return SV.filter(function(s){return s.id===id})[0]} // finds a service by its id
+function svcOf(id){return get(id)||{id:id,name:'Service',short:'Service',logo:''}} // safe stand-in if a service was removed from the catalog
+function toast(m,bad){var t=$('#toast');t.textContent=m;t.className='toast show'+(bad?' err':'');clearTimeout(toast.t);toast.t=setTimeout(function(){t.className='toast'},bad?3200:1800)} // short message; errors stay longer
+function code(){return '#'+Math.random().toString(36).slice(2,7).toUpperCase()} // fake order number for previews
+function mm(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x} // formats seconds as minutes:seconds
+function when(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} // short date and time
+function hap(kind){try{if(!tg)return;var h=tg.HapticFeedback;if(kind==='select')h.selectionChanged();else if(kind)h.notificationOccurred(kind);else h.impactOccurred('light')}catch(e){}} // phone vibration feedback
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})} // makes typed text safe to place in HTML
+function offb(){return S.offline?'<div class="card promo dk"><i>'+I('mo',20)+'</i><span><b>We are offline right now</b><small>You can browse, but new orders are paused until we are back.</small></span></div>':''} // offline banner
+function initial(n){return esc((Array.from(String(n))[0]||'K').toUpperCase())} // first letter for the avatar, safe for emoji names
 
-function home(){
- var g=SV.map(function(s){return '<button class="card svc" data-act="svc" data-id="'+s.id+'"><i>'+s.logo+'</i>'+s.short+'<small>Starting from<br><b>'+fmt(minp(s))+' ETB</b></small></button>'}).join('');
- return '<div class="top"><div><p class="from" style="margin:0">Welcome to</p><h1>Pay with Kerdox</h1></div><span class="av">'+(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.first_name[0]:'K')+'</span></div>'+
- offb()+'<div class="card hero"><b>Pay your subscription in ETB '+FLAG+' <em>birr</em></b><span>Pick a plan, pay with Telebirr, and <em>wait for the magic</em> ✨</span><i class="pill">All paid! ✓</i></div>'+
- '<button class="card promo" data-act="svc" data-id="tel"><i>'+I('pct',22)+'</i><span><b>10% off Ethio telecom packages</b><small>When you pay with Telebirr</small></span></button>'+
- '<h2>Services</h2><div class="grid">'+g+'</div>'+
- '<h2>Invite</h2><div class="card row"><span class="ic">'+I('us',20)+'</span><span class="grow"><b>Refer a friend</b><small>Share your link and earn 10% commission</small></span></div>';
-}
-function tx(){
- var h='<div class="card hero ph"><b>Orders</b><span>Your orders and their status.</span></div>';
- if(!S.orders.length)return h+'<div class="card empty"><b>No orders yet</b>Pick a service on Home to place your first order.</div>';
- return h+'<div class="card">'+S.orders.map(function(o){var s=get(o.svc);return '<button class="row" data-act="receipt" data-id="'+o.id+'"><span class="ic" style="background:none">'+s.logo+'</span><span class="grow"><b>'+s.short+' · '+o.planLabel+'</b><small>'+o.id+' · '+when(o.ts)+'</small></span><span class="chip s-'+o.status+'">'+LABEL[o.status]+'</span></button>'}).join('')+'</div>';
-}
+function home(){ // builds the Home screen
+ var g=SV.map(function(s){return '<button class="card svc" data-act="svc" data-id="'+s.id+'"><i>'+s.logo+'</i>'+s.short+'<small>Starting from<br><b>'+fmt(minp(s))+' ETB</b></small></button>'}).join(''); // one tile per service
+ var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{}; // Telegram user, if any
+ return '<div class="top"><div><p class="from" style="margin:0">Welcome to</p><h1>Pay with Kerdox</h1></div><span class="av">'+initial(u.first_name||'K')+'</span></div>'+ // title and avatar
+ offb()+'<div class="card hero"><b>Pay your subscription in ETB '+FLAG+' <em>birr</em></b><span>Pick a plan, pay with Telebirr, and <em>wait for the magic</em> ✨</span><i class="pill">All paid! ✓</i></div>'+ // offline banner and hero card
+ (get('tel')?'<button class="card promo" data-act="svc" data-id="tel"><i>'+I('pct',22)+'</i><span><b>10% off Ethio telecom packages</b><small>When you pay with Telebirr</small></span></button>':'')+ // discount shortcut, only if the service exists
+ '<h2>Services</h2><div class="grid">'+g+'</div>'+ // service grid
+ '<h2>Invite</h2><button class="card row" data-act="go" data-id="invite"><span class="ic">'+I('us',20)+'</span><span class="grow"><b>Refer a friend</b><small>Share your link and earn 10% commission</small></span>'+I('rt',18)+'</button>'; // referral row, now tappable
+} // end of home
+function tx(){ // builds the Orders screen
+ var h='<div class="card hero ph"><b>Orders</b><span>Your orders and their status.</span></div>'; // header card
+ if(!S.orders.length)return h+'<div class="card empty"><b>No orders yet</b>Pick a service on Home to place your first order.</div>'; // empty state
+ return h+'<div class="card">'+S.orders.map(function(o){var s=svcOf(o.svc);return '<button class="row" data-act="receipt" data-id="'+esc(o.id)+'"><span class="ic" style="background:none">'+s.logo+'</span><span class="grow"><b>'+s.short+' · '+esc(o.planLabel)+'</b><small>'+esc(o.id)+' · '+when(o.ts)+'</small></span><span class="chip s-'+o.status+'">'+LABEL[o.status]+'</span></button>'}).join('')+'</div>'; // one row per order
+} // end of tx
 var REF='https://t.me/YourBot?start=ref_demo',SUP='https://t.me/YourSupport'; /* placeholders: use your real bot and support links */
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function ext(u){try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(u)}else{var w=window.open(u,'_blank');if(!w)toast('Link blocked in this preview. It works inside Telegram.')}}catch(x){toast('This works inside Telegram')}}
-function me(){
- var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{},nm=esc(u.first_name||'Demo user'),un=esc(u.username?'@'+u.username:'@demo_user');
- var sp=S.orders.filter(function(o){return o.status!=='rejected'&&o.status!=='expired'}).reduce(function(a,o){return a+o.price},0);
- function r(i,t,v,a,id){return '<button class="row" data-act="'+a+'"'+(id?' data-id="'+id+'"':'')+'><span class="ic">'+I(i,20)+'</span><span class="grow">'+t+'</span>'+(v?'<small style="display:inline">'+v+'</small>':'')+I('rt',18)+'</button>'}
- return '<div class="card uc"><span class="big">'+nm.charAt(0).toUpperCase()+'</span><div><b>'+nm+'</b><small>'+un+'</small></div></div>'+
- '<div class="stats"><button class="card stat" data-act="tab" data-id="tx"><b>'+S.orders.length+'</b><small>Orders</small></button><div class="card stat"><b>'+fmt(sp)+' ETB</b><small>Total spent</small></div></div>'+
- '<h2>Account</h2><div class="card">'+r('rc','Order history',S.orders.length?String(S.orders.length):'','tab','tx')+r('us','Invite friends','Earn 10%','go','invite')+
- '<button class="row" data-act="notif"><span class="ic">'+I('ch',20)+'</span><span class="grow">Order updates in Telegram<small>Get a message when your order changes</small></span><span class="sw'+(S.notif?' on':'')+'"></span></button></div>'+
- '<h2>Preferences</h2><div class="card">'+r('sun','Theme',{auto:'Auto',light:'Light',dark:'Dark'}[S.theme],'theme')+r('gl','Language','English','lang')+'</div>'+
- '<h2>Support and legal</h2><div class="card">'+r('hp','FAQ','','go','faq')+r('dc','Refund policy','','go','refund')+r('dc','Terms of service','','go','terms')+r('ch','Customer support','','go','support')+'</div>'+
- (LIVE?'':'<h2>Admin preview</h2><div class="card"><button class="row" data-act="off"><span class="ic">'+I('mo',20)+'</span><span class="grow">Offline mode<small>Locks the pay button. Waiting customers get a Telegram message when you switch back on</small></span><span class="sw'+(S.offline?' on':'')+'"></span></button></div>');
-}
-var FAQ=[['How does it work?','Pick a plan, pay with Telebirr and submit your transaction number. We check the payment, activate your order and message you here.'],
-['How long does it take?','Usually within a few hours during support hours, 8:00 to 22:00. Orders sent later are handled the next morning.'],
-['What if you are offline?','The Pay button locks and we message you on Telegram as soon as we are back, so you can order straight away.'],
-['Can I get a refund?','Yes, if we cannot deliver your order. See the refund policy for details.'],
-['Why must the username be right?','We deliver to the exact account you confirm. Check the name card before you pay.'],
-['Is the 10% discount automatic?','Yes. On Ethio telecom packages the 10% Telebirr discount is already in the price you see.']];
-function doc(t,sub,ps){return head(t,sub)+'<div class="card" style="padding:18px">'+ps.map(function(x){return '<p style="margin:0 0 12px">'+x+'</p>'}).join('')+'<p class="note" style="margin:0">Draft text for this prototype. Have it reviewed before launch.</p></div>'}
-var PG={
- theme:function(){var o=[['auto','Auto','Follows your Telegram theme'],['light','Light','Bright and clean'],['dark','Dark','Navy and pink']];
-  return head('Theme','Choose how the app looks.')+'<div class="card">'+o.map(function(x){return '<button class="opt'+(S.theme===x[0]?' on':'')+'" data-act="set" data-id="'+x[0]+'"><span class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="ck">'+I('ck',22)+'</span></button>'}).join('')+'</div>'},
- lang:function(){return head('Language','Choose your language.')+'<div class="card"><button class="opt on" data-act="langset" data-id="en"><span class="grow"><b>English</b></span><span class="ck">'+I('ck',22)+'</span></button><button class="opt dim" data-act="langset" data-id="am"><span class="grow"><b>አማርኛ</b><small>Amharic, coming soon</small></span></button></div>'},
- faq:function(){return head('FAQ','Quick answers.')+'<div class="card">'+FAQ.map(function(x,i){var o=S.open===String(i);return '<button class="qa" data-act="q" data-id="'+i+'"><span class="qh"><span>'+x[0]+'</span>'+I(o?'dn':'rt',18)+'</span>'+(o?'<p>'+x[1]+'</p>':'')+'</button>'}).join('')+'</div>'},
- refund:function(){return doc('Refund policy','When you get your money back.',['We refund your payment if we cannot deliver your order, for example when a plan is out of stock.','If the username or number you confirmed was wrong, we cannot refund after delivery.','Refunds are sent back to the Telebirr number you paid from.'])},
- terms:function(){return doc('Terms of service','Please read before ordering.',['We resell subscriptions and top-ups. We are not affiliated with Telegram, OpenAI, Google, Anthropic, ByteDance or Ethio telecom.','Check the recipient details before you pay. Payments are confirmed by hand, so delivery times can vary.','We may refuse or cancel orders that look fraudulent.'])},
- support:function(){return head('Customer support','Quote your order number so we can find it fast.')+'<div class="card" style="padding:16px;margin-bottom:12px"><span class="chip s-'+(S.offline?'expired':'done')+'">'+(S.offline?'Offline now':'Online now')+'</span><p style="margin:10px 0 0">Support hours: 8:00 to 22:00.'+(S.offline?' We will reply when we are back.':'')+'</p></div><button class="btn" data-act="sup">Message support on Telegram</button><button class="btn ghost" data-act="go" data-id="faq">Read the FAQ</button>'},
- invite:function(){return head('Invite friends','Earn 10% commission when friends order.')+'<div class="card refbox">'+I('us',20)+'<span style="flex:1">'+REF+'</span></div><button class="btn" data-act="share">Share your link</button><button class="btn ghost" data-act="copyref">Copy link</button><div class="stats" style="margin-top:14px"><div class="card stat"><b>0</b><small>Friends invited</small></div><div class="card stat"><b>0 ETB</b><small>Earned</small></div></div><p class="note">Commission rules are a placeholder. Decide how and when it is paid before launch.</p>'}
-};
-function head(t,sub){return '<div class="top"><button class="back" data-act="back" aria-label="Back">'+I('bk')+'</button></div>'+'<div class="card hero ph"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
-function svcPage(){
- var s=S.svc,last='',pl=s.plans.map(function(p){
-  var g=(p.g&&p.g!==last)?'<h2>'+p.g+'</h2>':'';last=p.g||last;
-  var pr=s.disc?'<span class="pr"><s>'+fmt(base(p))+' ETB</s>'+fmt(fin(s,p))+' ETB<br><span class="tag">10% OFF</span></span>':'<span class="pr">'+fmt(base(p))+' ETB</span>';
-  return g+'<button class="card plan'+(S.plan&&S.plan.id===p.id?' sel':'')+(p.stock?'':' off')+'" data-act="plan" data-id="'+p.id+'">'+(p.ic?'<span class="pi">'+BADGE(p.ic)+'</span>':'')+'<span class="grow"><b>'+p.l+'</b>'+(p.off?' <span class="tag">'+p.off+'% OFF</span>':'')+'<small>'+(p.stock?p.sub:'Out of stock')+'</small></span>'+pr+'</button>'}).join('');
- var u='';
- if(s.input==='user'){u='<div class="seg"><button data-act="mode" data-id="other" class="'+(S.mode==='other'?'on':'')+'">Gift to someone</button><button data-act="mode" data-id="self" class="'+(S.mode==='self'?'on':'')+'">For myself</button></div>';
-  if(S.mode==='other')u+='<label class="card field"><span>@</span><input id="un" value="'+S.val+'" placeholder="username" autocapitalize="off" autocomplete="off" aria-label="Telegram username"></label><div class="card check" id="chk"></div>'}
- if(s.input==='phone')u='<label class="card field">'+I('ph',20)+'<input id="un" value="'+S.val+'" inputmode="tel" placeholder="09xxxxxxxx" autocomplete="off" aria-label="Ethio telecom number"></label><div class="card check" id="chk"></div>';
- return '<div class="top"><button class="back" data-act="back" aria-label="Back">'+I('bk')+'</button></div>'+
- '<div class="card hero svh"><span class="lg">'+s.logo+'</span><div><b>'+s.name+'</b><span>'+s.tag+'</span></div></div>'+
- offb()+'<p class="from">Starting from <b>'+fmt(minp(s))+' ETB</b></p>'+
- (s.disc?'<div class="card promo" style="margin:10px 0"><i>'+I('pct',20)+'</i><span><b>10% off with Telebirr</b><small>Already applied to the prices below</small></span></div>':'')+
- '<h2>'+(s.input==='phone'?'Number to top up':s.input==='user'?'Who is it for?':'')+'</h2>'+u+pl+
- '<div class="bar"><button class="btn'+(S.offline?' off':'')+'" id="go" data-act="order"'+(canOrder()||S.offline?'':' disabled')+'>'+(S.offline?(S.waiting?'✓ We will message you when we are back':'Offline · notify me when we are back'):(S.plan?'Pay and Order · '+fmt(fin(s,S.plan))+' ETB':'Choose a plan'))+'</button></div>';
-}
-function pay(){
- var o=S.cur;
- return head('Pay with Telebirr','Send the exact amount, then submit your transaction number.')+
- '<div class="card pay"><div class="from">Send exactly</div><b style="font-size:24px">'+fmt(o.price)+' ETB '+FLAG+'</b><div class="n">'+PAY+'</div><button class="btn ghost inl" data-act="copy" style="height:46px;font-size:15px;margin-top:0">Copy number</button><div class="cd">Order held for <span id="cd">'+mm(S.left)+'</span></div></div>'+
- '<div class="card" style="margin-top:12px"><div class="kv"><span>Order</span><span>'+o.id+'</span></div><div class="kv"><span>Item</span><span>'+get(o.svc).short+' · '+o.planLabel+'</span></div>'+(o.forUser?'<div class="kv"><span>For</span><span>'+o.forUser+'</span></div>':'')+(o.orig?'<div class="kv"><span>Telebirr discount</span><span>−'+fmt(o.orig-o.price)+' ETB</span></div>':'')+'</div>'+
- '<p class="note">Payments are confirmed between 8:00 and 22:00. Later orders are confirmed the next morning.</p>'+
- '<div class="bar"><button class="btn" data-act="proof">I have paid</button></div>';
-}
-function proof(){
- return head('Submit payment proof','Find the transaction number in your Telebirr confirmation SMS.')+
- '<label class="card field"><span>#</span><input id="txn" placeholder="Transaction number" autocomplete="off" aria-label="Transaction number"></label>'+
- '<label class="card up">'+I('cl',20)+'<input type="file" id="shot" accept="image/*"><span class="grow" id="shotn">Attach screenshot (optional)</span></label>'+
- '<div class="bar"><button class="btn" data-act="submit">Submit for approval</button></div>';
-}
-function receipt(){
- var o=S.cur,adv=NEXT[o.status],s=get(o.svc);
- var msg={submitted:'We are checking your payment. You will get a message here when it is approved.',pending:'Payment received. We are preparing your order.',done:'Your order is complete. Check your Telegram messages.',rejected:'We could not match this payment. Contact support with your order number.',expired:'The payment window closed before payment was submitted.',awaiting:'Waiting for your payment.'}[o.status];
- return head('Order '+o.id)+'<div class="card" style="padding:16px;margin-bottom:12px"><span class="chip s-'+o.status+'">'+LABEL[o.status]+'</span><p style="margin:10px 0 0">'+msg+'</p></div>'+
- '<div class="card"><div class="kv"><span>Service</span><span>'+s.name+'</span></div><div class="kv"><span>Plan</span><span>'+o.planLabel+'</span></div>'+(o.forUser?'<div class="kv"><span>For</span><span>'+o.forUser+'</span></div>':'')+
- (o.orig?'<div class="kv"><span>Price</span><span>'+fmt(o.orig)+' ETB</span></div><div class="kv"><span>Telebirr discount (10%)</span><span>−'+fmt(o.orig-o.price)+' ETB</span></div>':'')+
- '<div class="kv"><span>Paid</span><span>'+fmt(o.price)+' ETB</span></div><div class="kv"><span>Method</span><span>Telebirr</span></div>'+(o.txn?'<div class="kv"><span>Transaction no.</span><span>'+o.txn+'</span></div>':'')+'<div class="kv"><span>Date</span><span>'+when(o.ts)+'</span></div></div>'+
- (o.status==='awaiting'?'<button class="btn" data-act="topay" style="margin-top:12px">Continue payment</button>':'')+'<button class="btn ghost" data-act="soon">Contact support</button>'+(adv&&!LIVE?'<button class="btn ghost" data-act="adv" style="height:46px;font-size:15px">Preview: mark as '+LABEL[adv]+'</button>':'');
-}
-function tabs(){
- return '<nav class="tabs">'+[['home','home','Home'],['pk','pk','Packages'],['tx','rc','Orders'],['me','us','Profile']].map(function(t){return '<button data-act="'+(t[0]==='pk'?'svc':'tab')+'" data-id="'+(t[0]==='pk'?'tel':t[0])+'" class="'+(S.tab===t[0]?'on':'')+'">'+I(t[1],22)+t[2]+'</button>'}).join('')+'</nav>';
-}
-function render(){
- clearInterval(timer);
- if(S.loading){$('#app').innerHTML='<div class="card empty" style="margin-top:40px"><b>Loading…</b></div>';return}
- if(S.fail){$('#app').innerHTML='<div class="card empty" style="margin-top:40px"><b>Could not connect</b>Check your connection and try again.<br><br><button class="btn" data-act="retry">Try again</button></div>';return}
- var h;
- if(S.view==='svc')h=svcPage();
- else if(S.view==='pay'){h=pay();timer=setInterval(function(){S.left=Math.max(0,S.left-1);var c=$('#cd');if(c)c.textContent=mm(S.left);if(!S.left){clearInterval(timer);S.cur.status='expired';S.view='receipt';render()}},1000)}
- else if(S.view==='proof')h=proof();
- else if(S.view==='receipt')h=receipt();
- else if(PG[S.view])h=PG[S.view]();
- else h=(S.tab==='home'?home():S.tab==='tx'?tx():me())+tabs();
- if(S.modal)h+='<div class="modal" data-act="mclose"><div class="mbox"><span class="mi">'+I('mo',28)+'</span><h1 style="font-size:22px">We are offline right now</h1><p class="sub">We are not confirming payments right now, so new orders are paused. We will message you here on Telegram the moment we are back online, so you can return and pay straight away.</p><button class="btn" data-act="mok">Got it</button></div></div>';
- if(S.notice)h+='<button class="notice" data-act="resume"><i>'+I('ch',20)+'</i><span><b>Pay with Kerdox</b><small>🟢 We are back online. Tap to continue your order.</small></span></button>';
- $('#app').innerHTML=h;
- if(tg){try{S.view?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
- var un=$('#un');if(un)un.addEventListener('input',onVal);
- var sh=$('#shot');if(sh)sh.addEventListener('change',function(){$('#shotn').textContent=sh.files[0]?sh.files[0].name:'Attach screenshot (optional)'});
- if(S.view==='svc'&&S.val)drawCheck();
-}
-function onVal(e){
- var phone=S.svc.input==='phone';S.val=phone?e.target.value.replace(/\s/g,''):e.target.value.replace(/^@/,'').trim();S.ok=false;drawCheck(true);
+function ext(u){try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(u)}else{var w=window.open(u,'_blank');if(!w)toast('Link blocked in this preview. It works inside Telegram.')}}catch(x){toast('This works inside Telegram')}} // opens a Telegram link
+function me(){ // builds the Profile screen
+ var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{},nm=esc(u.first_name||'Demo user'),un=esc(u.username?'@'+u.username:'@demo_user'); // name and username
+ var sp=S.orders.filter(function(o){return o.status!=='rejected'&&o.status!=='expired'&&o.status!=='awaiting'}).reduce(function(a,o){return a+o.price},0); // total of orders with a payment sent in
+ function r(i,t,v,a,id){return '<button class="row" data-act="'+a+'"'+(id?' data-id="'+id+'"':'')+'><span class="ic">'+I(i,20)+'</span><span class="grow">'+t+'</span>'+(v?'<small style="display:inline">'+v+'</small>':'')+I('rt',18)+'</button>'} // one settings row
+ function sw(on){return '<span class="sw'+(on?' on':'')+'" aria-hidden="true"></span>'} // on/off switch drawing
+ return '<div class="card uc"><span class="big">'+initial(u.first_name||'Demo')+'</span><div><b>'+nm+'</b><small>'+un+'</small></div></div>'+ // user card
+ '<div class="stats"><button class="card stat" data-act="tab" data-id="tx"><b>'+S.orders.length+'</b><small>Orders</small></button><div class="card stat"><b>'+fmt(sp)+' ETB</b><small>Total spent</small></div></div>'+ // two summary tiles
+ '<h2>Account</h2><div class="card">'+r('rc','Order history',S.orders.length?String(S.orders.length):'','tab','tx')+r('us','Invite friends','Earn 10%','go','invite')+ // account rows
+ '<button class="row" data-act="notif" role="switch" aria-checked="'+!!S.notif+'"><span class="ic">'+I('ch',20)+'</span><span class="grow">Order updates in Telegram<small>Get a message when your order changes</small></span>'+sw(S.notif)+'</button></div>'+ // notification switch
+ '<h2>Preferences</h2><div class="card">'+r('sun','Theme',{auto:'Auto',light:'Light',dark:'Dark'}[S.theme],'theme')+r('gl','Language','English','lang')+'</div>'+ // theme and language
+ '<h2>Support and legal</h2><div class="card">'+r('hp','FAQ','','go','faq')+r('dc','Refund policy','','go','refund')+r('dc','Terms of service','','go','terms')+r('ch','Customer support','','go','support')+'</div>'+ // help pages
+ (LIVE?'':'<h2>Admin preview</h2><div class="card"><button class="row" data-act="off" role="switch" aria-checked="'+!!S.offline+'"><span class="ic">'+I('mo',20)+'</span><span class="grow">Offline mode<small>Locks the pay button. Waiting customers get a Telegram message when you switch back on</small></span>'+sw(S.offline)+'</button></div>'); // preview-only offline switch
+} // end of me
+var FAQ=[['How does it work?','Pick a plan, pay with Telebirr and submit your transaction number. We check the payment, activate your order and message you here.'], // question and answer pairs
+['How long does it take?','Usually within a few hours during support hours, 8:00 to 22:00. Orders sent later are handled the next morning.'], // delivery time
+['What if you are offline?','The Pay button locks and we message you on Telegram as soon as we are back, so you can order straight away.'], // offline answer
+['Can I get a refund?','Yes, if we cannot deliver your order. See the refund policy for details.'], // refunds
+['Why must the username be right?','We deliver to the exact account you confirm. Check the name card before you pay.'], // username answer
+['Is the 10% discount automatic?','Yes. On Ethio telecom packages the 10% Telebirr discount is already in the price you see.']]; // discount answer
+function doc(t,sub,ps){return head(t,sub)+'<div class="card" style="padding:18px">'+ps.map(function(x){return '<p style="margin:0 0 12px">'+x+'</p>'}).join('')+'<p class="note" style="margin:0">Draft text for this prototype. Have it reviewed before launch.</p></div>'} // simple text page
+var PG={ // sub-pages reached from Profile
+ theme:function(){var o=[['auto','Auto','Follows your Telegram theme'],['light','Light','Bright and clean'],['dark','Dark','Navy and pink']]; // theme choices
+  return head('Theme','Choose how the app looks.')+'<div class="card">'+o.map(function(x){return '<button class="opt'+(S.theme===x[0]?' on':'')+'" data-act="set" data-id="'+x[0]+'" aria-pressed="'+(S.theme===x[0])+'"><span class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="ck">'+I('ck',22)+'</span></button>'}).join('')+'</div>'}, // theme list
+ lang:function(){return head('Language','Choose your language.')+'<div class="card"><button class="opt on" data-act="langset" data-id="en"><span class="grow"><b>English</b></span><span class="ck">'+I('ck',22)+'</span></button><button class="opt dim" data-act="langset" data-id="am"><span class="grow"><b>አማርኛ</b><small>Amharic, coming soon</small></span></button></div>'}, // language list
+ faq:function(){return head('FAQ','Quick answers.')+'<div class="card">'+FAQ.map(function(x,i){var o=S.open===String(i);return '<button class="qa" data-act="q" data-id="'+i+'" aria-expanded="'+o+'"><span class="qh"><span>'+x[0]+'</span>'+I(o?'dn':'rt',18)+'</span>'+(o?'<p>'+x[1]+'</p>':'')+'</button>'}).join('')+'</div>'}, // expandable questions
+ refund:function(){return doc('Refund policy','When you get your money back.',['We refund your payment if we cannot deliver your order, for example when a plan is out of stock.','If the username or number you confirmed was wrong, we cannot refund after delivery.','Refunds are sent back to the Telebirr number you paid from.'])}, // refund text
+ terms:function(){return doc('Terms of service','Please read before ordering.',['We resell subscriptions and top-ups. We are not affiliated with Telegram, OpenAI, Google, Anthropic, ByteDance or Ethio telecom.','Check the recipient details before you pay. Payments are confirmed by hand, so delivery times can vary.','We may refuse or cancel orders that look fraudulent.'])}, // terms text
+ support:function(){return head('Customer support','Quote your order number so we can find it fast.')+'<div class="card" style="padding:16px;margin-bottom:12px"><span class="chip s-'+(S.offline?'expired':'done')+'">'+(S.offline?'Offline now':'Online now')+'</span><p style="margin:10px 0 0">Support hours: 8:00 to 22:00.'+(S.offline?' We will reply when we are back.':'')+'</p></div><button class="btn" data-act="sup">Message support on Telegram</button><button class="btn ghost" data-act="go" data-id="faq">Read the FAQ</button>'}, // support page
+ invite:function(){return head('Invite friends','Earn 10% commission when friends order.')+'<div class="card refbox">'+I('us',20)+'<span style="flex:1">'+REF+'</span></div><button class="btn" data-act="share">Share your link</button><button class="btn ghost" data-act="copyref">Copy link</button><div class="stats" style="margin-top:14px"><div class="card stat"><b>0</b><small>Friends invited</small></div><div class="card stat"><b>0 ETB</b><small>Earned</small></div></div><p class="note">Commission rules are a placeholder. Decide how and when it is paid before launch.</p>'} // referral page
+}; // end of sub-pages
+function head(t,sub){return '<div class="top"><button class="back" data-act="back" aria-label="Back">'+I('bk')+'</button></div>'+'<div class="card hero ph"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'} // back button plus page title
+function checkBox(s){ // the "is this the right person" card under the field
+ var body='',on=!!S.val; // hidden while the field is empty
+ if(on){var nm=esc(s.input==='phone'?S.val.replace(/(\d{2})(\d{4})(\d{4})/,'$1 $2 $3'):'@'+S.val); // readable recipient
+  body=S.checking?'<span class="note" style="margin:0">Checking…</span>':S.ok?'<span class="av">'+(s.input==='phone'?I('ph',18):initial(S.val))+'</span><span><b>'+nm+'</b><br><span style="color:var(--hint)">'+(s.input==='phone'?'Ethio telecom number looks valid':'Is this the right person?')+'</span></span>':'<span style="color:var(--bad)">'+(s.input==='phone'?'Enter a number like 0912345678.':'That username does not look right. Use 5 to 32 letters, numbers or _.')+'</span>'} // checking, valid or error
+ return '<div class="card check'+(on?' show':'')+'" id="chk" aria-live="polite">'+body+'</div>'; // announced to screen readers
+} // end of checkBox
+function svcPage(){ // builds one service page
+ var s=S.svc,last='',pl=s.plans.map(function(p){ // walk the plans, remembering the last group name
+  var g=(p.g&&p.g!==last)?'<h2>'+p.g+'</h2>':'',sel=!!(S.plan&&S.plan.id===p.id);last=p.g||last; // group heading and selection
+  var pr=s.disc?'<span class="pr"><s>'+fmt(base(p))+' ETB</s>'+fmt(fin(s,p))+' ETB<br><span class="tag">10% OFF</span></span>':'<span class="pr">'+fmt(base(p))+' ETB</span>'; // price block
+  return g+'<button class="card plan'+(sel?' sel':'')+(p.stock?'':' off')+'" data-act="plan" data-id="'+p.id+'" aria-pressed="'+sel+'"'+(p.stock?'':' disabled')+'>'+(p.ic?'<span class="pi">'+BADGE(p.ic)+'</span>':'')+'<span class="grow"><b>'+p.l+'</b>'+(p.off?' <span class="tag">'+p.off+'% OFF</span>':'')+'<small>'+(p.stock?p.sub:'Out of stock')+'</small></span>'+pr+'</button>'}).join(''); // one plan card
+ var u='',lock=S.busy?' readonly':''; // recipient area; locked while sending
+ if(s.input==='user'){u='<div class="seg"><button data-act="mode" data-id="other" class="'+(S.mode==='other'?'on':'')+'" aria-pressed="'+(S.mode==='other')+'">Gift to someone</button><button data-act="mode" data-id="self" class="'+(S.mode==='self'?'on':'')+'" aria-pressed="'+(S.mode==='self')+'">For myself</button></div>'; // gift or self switch
+  if(S.mode==='other')u+='<label class="card field"><span>@</span><input id="un" value="'+esc(S.val)+'" placeholder="username" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Telegram username"'+lock+'></label>'+checkBox(s)} // username field
+ if(s.input==='phone')u='<label class="card field">'+I('ph',20)+'<input id="un" value="'+esc(S.val)+'" type="tel" inputmode="tel" placeholder="09xxxxxxxx" autocomplete="off" enterkeyhint="done" aria-label="Ethio telecom number"'+lock+'></label>'+checkBox(s); // phone field
+ var c=cta({busy:!!S.busy,offline:S.offline,waiting:S.waiting,plan:S.plan&&S.plan.id,price:S.plan?fin(s,S.plan):0,input:s.input,mode:S.mode,val:S.val,ok:S.ok,checking:S.checking}); // button state
+ return '<div class="top"><button class="back" data-act="back" aria-label="Back">'+I('bk')+'</button></div>'+ // back button
+ '<div class="card hero svh"><span class="lg">'+s.logo+'</span><div><b>'+s.name+'</b><span>'+s.tag+'</span></div></div>'+ // service header
+ offb()+'<p class="from">Starting from <b>'+fmt(minp(s))+' ETB</b></p>'+ // offline banner and lowest price
+ (s.disc?'<div class="card promo" style="margin:10px 0"><i>'+I('pct',20)+'</i><span><b>10% off with Telebirr</b><small>Already applied to the prices below</small></span></div>':'')+ // discount note
+ (s.input?'<h2>'+(s.input==='phone'?'Number to top up':'Who is it for?')+'</h2>':'')+u+pl+ // recipient and plans
+ '<div class="bar"><button class="btn'+(S.offline?' off':'')+'" id="go" data-act="order"'+(c.disabled?' disabled':'')+'>'+c.label+'</button></div>'; // sticky order button
+} // end of svcPage
+function pay(){ // builds the payment screen
+ var o=S.cur; // the order being paid
+ return head('Pay with Telebirr','Send the exact amount, then submit your transaction number.')+ // title
+ '<div class="card pay"><div class="from">Send exactly</div><b style="font-size:24px">'+fmt(o.price)+' ETB '+FLAG+'</b><div class="n">'+PAY+'</div><button class="btn ghost inl" data-act="copy" style="font-size:15px;margin-top:0">Copy number</button><div class="cd">Order held for <span id="cd">'+mm(secondsLeft(S.until,Date.now()))+'</span></div></div>'+ // amount, number, countdown
+ '<div class="card" style="margin-top:12px"><div class="kv"><span>Order</span><span>'+esc(o.id)+'</span></div><div class="kv"><span>Item</span><span>'+svcOf(o.svc).short+' · '+esc(o.planLabel)+'</span></div>'+(o.forUser?'<div class="kv"><span>For</span><span>'+esc(o.forUser)+'</span></div>':'')+(o.orig?'<div class="kv"><span>Telebirr discount</span><span>−'+fmt(o.orig-o.price)+' ETB</span></div>':'')+'</div>'+ // order summary
+ '<p class="note">Payments are confirmed between 8:00 and 22:00. Later orders are confirmed the next morning.</p>'+ // opening hours
+ '<div class="bar"><button class="btn" data-act="proof">I have paid</button></div>'; // next step
+} // end of pay
+function proof(){ // builds the payment proof screen
+ var sending=!!S.proving[S.cur.id]; // is this order being submitted
+ return head('Submit payment proof','Find the transaction number in your Telebirr confirmation SMS.')+ // title
+ '<label class="card field"><span>#</span><input id="txn" value="'+esc(S.txns[S.cur.id]||'')+'" placeholder="Transaction number" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="send" aria-label="Transaction number"'+(sending?' readonly':'')+'></label>'+ // remembers what was typed
+ '<label class="card up">'+I('cl',20)+'<input type="file" id="shot" accept="image/*"><span class="grow" id="shotn">'+esc(S.shot||'Attach screenshot (optional)')+'</span></label>'+ // screenshot picker
+ '<div class="bar"><button class="btn" data-act="submit"'+(sending?' disabled':'')+'>'+(sending?'Please wait…':'Submit for approval')+'</button></div>'; // submit with busy state
+} // end of proof
+function receipt(){ // builds the receipt screen
+ var o=S.cur,adv=NEXT[o.status],s=svcOf(o.svc); // order, next preview status, service
+ var msg={submitted:'We are checking your payment. You will get a message here when it is approved.',pending:'Payment received. We are preparing your order.',done:'Your order is complete. Check your Telegram messages.',rejected:'We could not match this payment. Contact support with your order number.',expired:'The payment window closed before payment was submitted.',awaiting:'Waiting for your payment.'}[o.status]; // status explanation
+ return head('Order '+esc(o.id))+'<div class="card" style="padding:16px;margin-bottom:12px"><span class="chip s-'+o.status+'">'+LABEL[o.status]+'</span><p style="margin:10px 0 0">'+msg+'</p></div>'+ // status card
+ '<div class="card"><div class="kv"><span>Service</span><span>'+s.name+'</span></div><div class="kv"><span>Plan</span><span>'+esc(o.planLabel)+'</span></div>'+(o.forUser?'<div class="kv"><span>For</span><span>'+esc(o.forUser)+'</span></div>':'')+ // what was bought
+ (o.orig?'<div class="kv"><span>Price</span><span>'+fmt(o.orig)+' ETB</span></div><div class="kv"><span>Telebirr discount (10%)</span><span>−'+fmt(o.orig-o.price)+' ETB</span></div>':'')+ // discount lines
+ '<div class="kv"><span>'+(o.status==='awaiting'||o.status==='expired'?'Amount':'Paid')+'</span><span>'+fmt(o.price)+' ETB</span></div><div class="kv"><span>Method</span><span>Telebirr</span></div>'+(o.txn?'<div class="kv"><span>Transaction no.</span><span>'+esc(o.txn)+'</span></div>':'')+'<div class="kv"><span>Date</span><span>'+when(o.ts)+'</span></div></div>'+ // payment details
+ (o.status==='awaiting'?'<button class="btn" data-act="topay" style="margin-top:12px">Continue payment</button>':'')+'<button class="btn ghost" data-act="go" data-id="support">Contact support</button>'+(adv&&!LIVE?'<button class="btn ghost" data-act="adv" style="font-size:15px">Preview: mark as '+LABEL[adv]+'</button>':''); // actions
+} // end of receipt
+function tabs(){ // builds the bottom tab bar
+ var due=S.orders.some(function(o){return o.status==='awaiting'||o.status==='rejected'}); // an order needs attention
+ return '<nav class="tabs">'+[['home','home','Home'],['pk','pk','Packages'],['tx','rc','Orders'],['me','us','Profile']].map(function(t){return '<button data-act="'+(t[0]==='pk'?'svc':'tab')+'" data-id="'+(t[0]==='pk'?'tel':t[0])+'" class="'+(S.tab===t[0]?'on':'')+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+I(t[1],22)+t[2]+(t[0]==='tx'&&due?'<span class="dot" aria-label="needs attention"></span>':'')+'</button>'}).join('')+'</nav>'; // four tabs; Orders gets a red dot when one needs attention
+} // end of tabs
+
+/* --- screen updates: patch the page in place so focus, scroll and typing survive --- */
+function key(n){return n.nodeType!==1?'#'+n.nodeType:n.nodeName+'|'+(n.id||(n.getAttribute('data-act')?n.getAttribute('data-act')+':'+n.getAttribute('data-id'):(n.getAttribute('class')||'').replace(/\b(on|sel|show|off)\b/g,'').trim()))} // identity of a node between two renders
+function patch(from,to){ // make the live children match the new ones
+ var a=from.firstChild; // next live node not yet matched
+ Array.prototype.slice.call(to.childNodes).forEach(function(b){ // walk the new nodes
+  var m=a;while(m&&key(m)!==key(b))m=m.nextSibling; // look for the same node further along
+  if(!m){from.insertBefore(b,a);return} // brand new node
+  while(a!==m){var x=a.nextSibling;from.removeChild(a);a=x} // drop nodes that disappeared
+  if(m.nodeType===1){ // elements: copy attributes, then children
+   Array.prototype.slice.call(m.attributes).forEach(function(t){if(!b.hasAttribute(t.name))m.removeAttribute(t.name)}); // remove old attributes
+   Array.prototype.slice.call(b.attributes).forEach(function(t){if(m.getAttribute(t.name)!==t.value)m.setAttribute(t.name,t.value)}); // set new ones (typed input text is a property, so it is untouched)
+   patch(m,b)} // recurse
+  else if(m.nodeValue!==b.nodeValue)m.nodeValue=b.nodeValue; // plain text
+  a=m.nextSibling}); // move on
+ while(a){var y=a.nextSibling;from.removeChild(a);a=y} // remove leftovers
+} // end of patch
+function calm(){return lowfx||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)} // true when movement should be skipped
+function enter(){if(calm()||!document.body.animate)return; // gentle entrance for a new screen
+ Array.prototype.filter.call($('#app').children,function(e){return !/\b(tabs|bar|modal|notice)\b/.test(e.className)}).forEach(function(e,i){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:180,delay:Math.min(i,4)*15,easing:'ease-out',fill:'backwards'})}); // fixed bars stay still
+} // end of enter
+function finish(){S.hist=S.hist.filter(function(h){return h.view!=='pay'&&h.view!=='proof'&&!(h.view==='receipt'&&h.cur.id===S.cur.id)})} // never go back into a closed payment or the same receipt
+function render(){ // draws the current state
+ var app=$('#app'); // page root
+ if(!S.loading){clearTimeout(slowT);slowT=0;S.slow=0} // once a load ends, reset the slow warning
+ if(S.loading||S.fail){S.screen='';S.visit++; // start-up states replace everything
+  if(S.loading&&!slowT)slowT=setTimeout(function(){S.slow=1;if(S.loading)render()},15000); // offer a way out of a very slow start
+  app.innerHTML=S.loading?'<div class="card empty" style="margin-top:40px"><b>Loading…</b>'+(S.slow?'This is taking a while.<br><br><button class="btn" data-act="reload">Reload</button>':'')+'</div>':'<div class="card empty" style="margin-top:40px"><b>Could not connect</b>Check your connection and try again.<br><br><button class="btn" data-act="retry">Try again</button></div>';return} // loading or failure card
+ var live=S.cur&&S.orders.filter(function(o){return o.id===S.cur.id})[0];if(live)S.cur=live; // always show the newest copy of the open order
+ if(S.view==='pay'&&!secondsLeft(S.until,Date.now())&&S.cur.status==='awaiting')S.cur.status='expired'; // hold time ran out
+ if((S.view==='pay'||S.view==='proof')&&S.cur.status!=='awaiting'){S.view='receipt';finish()} // this order no longer needs paying
+ var h; // new page markup
+ if(S.view==='svc')h=svcPage(); // service
+ else if(S.view==='pay')h=pay(); // payment
+ else if(S.view==='proof')h=proof(); // proof
+ else if(S.view==='receipt')h=receipt(); // receipt
+ else if(PG[S.view])h=PG[S.view](); // profile sub-page
+ else h=(S.tab==='home'?home():S.tab==='tx'?tx():me())+tabs(); // tab screens
+ if(S.modal)h+='<div class="modal" data-act="mclose"><div class="mbox" role="dialog" aria-modal="true" aria-label="We are offline"><span class="mi">'+I('mo',28)+'</span><h1 style="font-size:22px">We are offline right now</h1><p class="sub">We are not confirming payments right now, so new orders are paused. We will message you here on Telegram the moment we are back online, so you can return and pay straight away.</p><button class="btn" data-act="mok">Got it</button></div></div>'; // offline popup
+ if(S.notice)h+='<div class="notice" role="status"><button class="nmain" data-act="resume"><i>'+I('ch',20)+'</i><span><b>Pay with Kerdox</b><small>🟢 We are back online. Tap to continue your order.</small></span></button><button class="nx" data-act="dismiss" aria-label="Dismiss">✕</button></div>'; // back-online notice with a close button
+ document.body.classList.toggle('noticed',!!S.notice); // leave room above the page for the notice
+ var id=[S.view||S.tab,S.view==='svc'?S.svc.id:'',S.view==='pay'||S.view==='proof'||S.view==='receipt'?S.cur.id:''].join('|'); // which screen this is
+ if(id!==S.screen){S.screen=id;S.visit++;S.navAt=Date.now();S.shot='';if($('#toast').className.indexOf('err')>0)$('#toast').className='toast';app.innerHTML=h;enter()} // new screen: draw fresh
+ else{var t=document.createElement('div');t.innerHTML=h;patch(app,t)} // same screen: update in place
+ if(S.modal!==S.wasModal){S.wasModal=S.modal;S.navAt=Date.now()} // opening the popup also blocks stray second taps
+ if(tg){try{S.view||S.modal?tg.BackButton.show():tg.BackButton.hide()}catch(e){}} // Telegram's own back button
+ if(S.view==='pay'){if(!timer)timer=setInterval(tick,1000)}else{clearInterval(timer);timer=0} // run the countdown only while paying
+} // end of render
+function tick(){ // updates the countdown from the real clock
+ if(S.view!=='pay')return; // nothing to count
+ var l=secondsLeft(S.until,Date.now()),c=$('#cd'); // time left and label
+ if(!l){hap('error');render();return} // render() marks it expired
+ if(c)c.textContent=mm(l); // update just the number
+} // end of tick
+
+/* --- navigation: one history stack shared by both back buttons --- */
+function snap(){return {tab:S.tab,view:S.view,svc:S.svc,plan:S.plan,mode:S.mode,val:S.val,ok:S.ok,cur:S.cur,open:S.open,y:window.scrollY}} // remembers a screen and its scroll
+function go(change,replace){var prev=snap();hap();change();S.screen='';if(!replace)S.hist.push(prev);render();window.scrollTo(0,0)} // move forward; "replace" skips remembering the old screen
+function goBack(){ // used by the in-app button and Telegram's button
+ hap(); // same feedback for both
+ if(S.modal){S.modal=0;render();return} // close the popup first
+ if(!S.view)return; // already on a tab
+ clearTimeout(dbt); // drop any pending username check
+ var p=S.hist.pop()||{tab:S.tab,view:null,svc:null,y:0}; // previous screen, or the current tab
+ for(var k in p)if(k!=='y')S[k]=p[k]; // restore it
+ S.checking=false;S.screen='';render();window.scrollTo(0,p.y); // draw, then restore the scroll position
+} // end of goBack
+
+/* --- requests --- */
+function ask(a,b){return new Promise(function(done){ // api() with a time limit so buttons cannot stay stuck
+ var t=setTimeout(function(){done({error:'timeout'})},30000); // give up after 30 seconds; a late reply is ignored
+ api(a,b).then(function(d){clearTimeout(t);done(d||{error:'server'})},function(){clearTimeout(t);done({error:'network'})})})} // normal reply or failure
+function keep(o){ // add or update an order and put it first
+ var old=S.orders.filter(function(x){return x.id===o.id})[0]; // already listed?
+ if(old){for(var k in o)old[k]=o[k];o=old} // update the same object everywhere
+ S.orders=[o].concat(S.orders.filter(function(x){return x!==o}));return o; // newest first
+} // end of keep
+function resync(){ask('orders').then(function(d){if(d.orders){S.orders=d.orders.map(mapOrder);render()}})} // after a timeout, ask what the server really has
+function fail(d,text){hap('error');toast(ERR[d.error]||text,true)} // one place for request errors
+function waitlist(s,p,val,mode,ok){S.waiting=true;S.resume={svc:s,plan:p,val:val,mode:mode,ok:ok};S.modal=1;render()} // remember the order and explain we are offline
+function orderLive(){var s=S.svc,p=S.plan;if(!p||S.busy)return;S.busy=1; // block double sends
+ var val=S.val,mode=S.mode,ok=S.ok,visit;render();visit=S.visit; // show the busy button and note which screen this is
+ ask('order',{plan_id:p.id,recipient:s.input==='user'?(mode==='self'?'self':val):s.input==='phone'?val:''}).then(function(d){S.busy=0; // same request fields as before
+  if(d.offline){S.offline=true;waitlist(s.id,p.id,val,mode,ok);return} // server says we are offline
+  if(d.error||!d.order){fail(d,'Something went wrong. Please try again.');render();if(d.error==='timeout')resync();return} // reset the button
+  var o=keep(mapOrder(d.order));S.holds[o.id]=Date.now()+Math.max(0,d.left_seconds||HOLD*60)*1000; // list it and note its deadline
+  if(visit!==S.visit){toast('Order created. Find it in Orders.');render();return} // user moved on: do not pull them back
+  hap('success');go(function(){S.cur=o;S.until=S.holds[o.id];S.view='pay'},true)})} // show payment
+function proofLive(t){var o=S.cur,visit;if(S.proving[o.id])return;S.proving[o.id]=1; // block double sends for this order only
+ render();visit=S.visit; // busy button, remember screen
+ ask('proof',{order_id:o.id,txn:t}).then(function(d){delete S.proving[o.id]; // same request fields as before
+  if(d.error||!d.order){fail(d,'Could not submit. Please try again.');if(d.error==='expired')o.status='expired';render();if(d.error==='timeout')resync();return} // reset the button
+  var n=keep(mapOrder(d.order));delete S.txns[o.id]; // save the new status
+  if(visit!==S.visit){toast('Payment submitted. Find it in Orders.');render();return} // user moved on
+  hap('success');S.cur=n;S.tab='tx';S.hist=[];S.view='receipt';render();window.scrollTo(0,0)})} // show the receipt
+function notify(){ // order update switch
+ if(S.saving)return; // one change at a time
+ var was=S.notif;S.notif=!was;hap('select');render(); // flip straight away
+ var told=function(){toast(S.notif?'Order updates on':'Order updates off')}; // confirmation
+ if(!LIVE){told();return} // preview only
+ S.saving=1;ask('notify',{on:S.notif}).then(function(d){S.saving=0; // same request fields as before
+  if(d.error){S.notif=was;fail(d,'Could not save. Please try again.');render();return}told()}); // undo on failure
+} // end of notify
+
+/* --- events: one listener each, so patched elements never lose or double their handlers --- */
+document.addEventListener('click',function(e){ // all taps
+ var el=e.target.closest('[data-act]');if(!el||el.disabled)return; // ignore other taps and disabled buttons
+ if(Date.now()-S.navAt<350)return; // the second half of a double tap must not hit the new screen
+ var a=el.getAttribute('data-act'),id=el.getAttribute('data-id'); // what was tapped
+ if(a==='tab'){hap();S.hist=[];S.tab=id;S.view=null;S.svc=null;render();window.scrollTo(0,0);if(LIVE&&id==='tx')refresh()} // switch tab
+ else if(a==='svc'){if(!get(id))return;clearTimeout(dbt);go(function(){S.svc=get(id);S.plan=null;S.val='';S.ok=false;S.checking=false;S.mode='other';S.view='svc'})} // open a service
+ else if(a==='plan'){if(S.busy)return;hap('select');S.plan=S.svc.plans.filter(function(p){return p.id===id})[0];render()} // pick a plan
+ else if(a==='mode'){if(S.busy||S.mode===id)return;clearTimeout(dbt);hap('select');S.mode=id;S.ok=false;S.checking=false;S.val='';render()} // gift or self, scroll stays put
+ else if(a==='order'){ // pay and order
+  if(LIVE){orderLive();return} // real request
+  var s=S.svc,p=S.plan; // preview mode
+  if(S.offline){waitlist(s.id,p.id,S.val,S.mode,S.ok);return} // offline popup
+  var o=keep({id:code(),svc:s.id,planLabel:p.l,price:fin(s,p),orig:s.disc?base(p):0,forUser:s.input==='user'?(S.mode==='self'?'Myself':'@'+S.val):s.input==='phone'?S.val:'',status:'awaiting',ts:Date.now()}); // fake order, listed at once
+  S.holds[o.id]=Date.now()+HOLD*60000;hap('success');go(function(){S.cur=o;S.until=S.holds[o.id];S.view='pay'},true)} // show payment
+ else if(a==='copy'){try{navigator.clipboard.writeText(PAY.replace(/\s/g,'')).then(function(){hap('success');toast('Number copied')},function(){toast('Copy failed. Select the number manually.',true)})}catch(x){toast('Copy failed. Select the number manually.',true)}} // copy pay number
+ else if(a==='proof')go(function(){S.view='proof'}); // go to proof
+ else if(a==='submit'){var t=$('#txn').value.trim();if(t.length<6){fail({},'Enter the transaction number from your SMS');return} // check the number
+  if(LIVE){proofLive(t);return} // real request
+  S.cur.txn=t;S.cur.status='submitted';keep(S.cur);delete S.txns[S.cur.id];hap('success');S.tab='tx';S.hist=[];S.view='receipt';render();window.scrollTo(0,0)} // preview receipt
+ else if(a==='receipt')go(function(){S.cur=S.orders.filter(function(o){return o.id===id})[0];S.view='receipt'}); // open an order
+ else if(a==='adv'){S.cur.status=NEXT[S.cur.status];render()} // preview only
+ else if(a==='back')goBack(); // in-app back
+ else if(a==='theme')go(function(){S.view='theme'}); // theme page
+ else if(a==='lang')go(function(){S.view='lang'}); // language page
+ else if(a==='go')go(function(){S.view=id;S.open=''}); // other sub-pages
+ else if(a==='mclose'){if(e.target===el){S.modal=0;render()}} // tap outside the popup
+ else if(a==='mok'){S.modal=0;render()} // popup button
+ else if(a==='off'){S.offline=!S.offline;hap('select');if(S.offline){S.notice=0;toast('Offline mode on')}else if(S.waiting){S.notice=1;toast('Waiting customers were notified')}else toast('You are back online');render()} // preview offline switch
+ else if(a==='resume'){var r=S.resume;S.notice=0;S.waiting=false;S.resume=null;if(!r||!get(r.svc)){render();return}go(function(){S.svc=get(r.svc);S.plan=r.plan?S.svc.plans.filter(function(p){return p.id===r.plan})[0]:null;S.val=r.val;S.mode=r.mode;S.ok=!!r.val&&validRecipient(S.svc.input,r.val);S.checking=false;S.view='svc'},S.view==='svc')} // continue the waiting order
+ else if(a==='dismiss'){S.notice=0;S.waiting=false;S.resume=null;render()} // close the notice
+ else if(a==='set'){S.theme=id;hap('select');theme();render()} // choose theme
+ else if(a==='langset')toast(id==='am'?'Amharic coming soon':'English selected'); // language message
+ else if(a==='q'){S.open=S.open===id?'':id;render()} // open or close a question
+ else if(a==='retry')init(); // try loading again
+ else if(a==='reload')location.reload(); // very slow start
+ else if(a==='topay')go(function(){S.until=S.holds[S.cur.id]||S.cur.ts+HOLD*60000;S.view='pay'}); // resume an unpaid order
+ else if(a==='notif')notify(); // order updates switch
+ else if(a==='copyref'){try{navigator.clipboard.writeText(REF).then(function(){hap('success');toast('Link copied')},function(){toast('Copy failed. Select the link manually.',true)})}catch(x){toast('Copy failed. Select the link manually.',true)}} // copy referral link
+ else if(a==='share')ext('https://t.me/share/url?url='+encodeURIComponent(REF)+'&text='+encodeURIComponent('Pay for subscriptions in birr with Kerdox')); // share referral
+ else if(a==='sup')ext(SUP); // open support chat
+}); // end of tap handling
+document.addEventListener('input',function(e){ // typing
+ var el=e.target; // the field
+ if(el.id==='txn'){S.txns[S.cur.id]=el.value;return} // remember the transaction number
+ if(el.id!=='un')return; // only the recipient field below
+ var phone=S.svc.input==='phone';S.val=phone?el.value.replace(/\s/g,''):el.value.replace(/^@/,'').trim();S.ok=false;S.checking=!!S.val;render(); // tidy the value and show "Checking"
  clearTimeout(dbt);dbt=setTimeout(function(){ /* MOCK lookup. Real version asks the backend to resolve the username or number. */
-  S.ok=phone?/^(09|07)\d{8}$/.test(S.val):/^[a-z][a-z0-9_]{4,31}$/i.test(S.val);drawCheck()},600);
-}
-function drawCheck(wait){
- var c=$('#chk'),s=S.svc;if(!c)return;
- if(!S.val){c.className='card check';return}
- c.className='card check show';
- var nm=s.input==='phone'?S.val.replace(/(\d{2})(\d{4})(\d{4})/,'$1 $2 $3'):'@'+S.val;
- c.innerHTML=wait?'<span class="note" style="margin:0">Checking…</span>':S.ok?'<span class="av">'+(s.input==='phone'?I('ph',18):S.val[0].toUpperCase())+'</span><span><b>'+nm+'</b><br><span style="color:var(--hint)">'+(s.input==='phone'?'Ethio telecom number looks valid':'Is this the right person?')+'</span></span>':'<span style="color:var(--bad)">'+(s.input==='phone'?'Enter a number like 0912345678.':'We could not find that username. Check the spelling.')+'</span>';
- var b=$('#go');if(b)b.disabled=!canOrder()&&!S.offline;
-}
-document.addEventListener('click',function(e){
- var el=e.target.closest('[data-act]');if(!el)return;var a=el.dataset.act,id=el.dataset.id;
- if(a==='tab'){nav(function(){S.tab=id;S.view=null;S.svc=null});if(LIVE&&id==='tx')refresh()}
- else if(a==='svc')nav(function(){S.svc=get(id);S.plan=null;S.val='';S.ok=false;S.mode='other';S.view='svc'});
- else if(a==='plan'){hap();S.plan=S.svc.plans.filter(function(p){return p.id===id})[0];render()}
- else if(a==='mode')nav(function(){S.mode=id;S.ok=false;S.val=''});
- else if(a==='order'){if(el.disabled)return;if(LIVE){orderLive(el);return}if(S.offline){nav(function(){S.waiting=true;S.resume={svc:S.svc.id,plan:S.plan?S.plan.id:null,val:S.val,mode:S.mode,ok:S.ok};S.modal=1});return}nav(function(){var s=S.svc,p=S.plan;S.cur={id:code(),svc:s.id,planLabel:p.l,price:fin(s,p),orig:s.disc?base(p):0,forUser:s.input==='user'?(S.mode==='self'?'Myself':'@'+S.val):s.input==='phone'?S.val:'',status:'awaiting',ts:Date.now()};S.left=1800;S.view='pay'})}
- else if(a==='copy'){try{navigator.clipboard.writeText(PAY.replace(/\s/g,'')).then(function(){toast('Number copied')},function(){toast('Copy failed. Select the number manually.')})}catch(x){toast('Copy failed. Select the number manually.')}}
- else if(a==='proof')nav(function(){S.view='proof'});
- else if(a==='submit'){var t=$('#txn').value.trim();if(t.length<6){toast('Enter the transaction number from your SMS');return}if(LIVE){proofLive(t);return}
-  nav(function(){S.cur.txn=t;S.cur.status='submitted';S.orders.unshift(S.cur);S.view='receipt';S.tab='tx'})}
- else if(a==='receipt')nav(function(){S.cur=S.orders.filter(function(o){return o.id===id})[0];S.view='receipt'});
- else if(a==='adv')nav(function(){S.cur.status=NEXT[S.cur.status]});
- else if(a==='back')nav(back);
- else if(a==='theme')nav(function(){S.view='theme'});
- else if(a==='mclose'){if(e.target===el)nav(function(){S.modal=0})}
- else if(a==='mok')nav(function(){S.modal=0});
- else if(a==='off'){S.offline=!S.offline;if(S.offline)toast('Offline mode on');else if(S.waiting){S.notice=1;toast('Waiting customers were notified')}else toast('You are back online');render()}
- else if(a==='resume')nav(function(){var r=S.resume;S.notice=0;S.waiting=false;if(r){S.svc=get(r.svc);S.plan=r.plan?S.svc.plans.filter(function(p){return p.id===r.plan})[0]:null;S.val=r.val;S.mode=r.mode;S.ok=r.ok;S.view='svc'}S.resume=null});
- else if(a==='lang')nav(function(){S.view='lang'});
- else if(a==='go')nav(function(){S.view=id;S.open=''});
- else if(a==='set'){S.theme=id;theme();render()}
- else if(a==='langset')toast(id==='am'?'Amharic coming soon':'English selected');
- else if(a==='q'){S.open=S.open===id?'':id;render()}
- else if(a==='retry')init();
- else if(a==='topay')nav(function(){S.left=Math.max(0,HOLD*60-Math.floor((Date.now()-S.cur.ts)/1000));S.view='pay'});
- else if(a==='notif'){S.notif=!S.notif;if(LIVE)api('notify',{on:S.notif});toast(S.notif?'Order updates on':'Order updates off');render()}
- else if(a==='copyref'){try{navigator.clipboard.writeText(REF).then(function(){toast('Link copied')},function(){toast('Copy failed. Select the link manually.')})}catch(x){toast('Copy failed. Select the link manually.')}}
- else if(a==='share')ext('https://t.me/share/url?url='+encodeURIComponent(REF)+'&text='+encodeURIComponent('Pay for subscriptions in birr with Kerdox'));
- else if(a==='sup')ext(SUP);
- else if(a==='soon')toast('Available in the full version');
-});
-function back(){if(S.view==='proof')S.view='pay';else if(S.view==='pay'){S.view=null;S.svc=null;S.tab='home'}else{S.view=null;S.svc=null}}
-if(tg){try{tg.BackButton.onClick(function(){back();render()})}catch(e){}}
-if(mq&&mq.addEventListener)mq.addEventListener('change',theme);
-theme();
-if(LIVE){SV=[];init()}else render();
-})();
-</script>
-</body>
-</html>
+  if(S.view!=='svc')return;S.checking=false;S.ok=validRecipient(S.svc.input,S.val);render()},600); // result after a short pause
+}); // end of typing
+document.addEventListener('change',function(e){if(e.target.id==='shot'){S.shot=e.target.files[0]?e.target.files[0].name:'';render()}}); // show the chosen file name
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();var b=$('[data-act=submit]');if(e.target.id==='txn'&&b)b.click();else e.target.blur()}); // keyboard Done or Send
+document.addEventListener('mousedown',function(e){if(e.target.closest('.plan')&&document.activeElement&&document.activeElement.id==='un')e.preventDefault()}); // picking a plan keeps the keyboard and cursor
+document.addEventListener('touchstart',function(){},{passive:true}); // lets the pressed style show on iPhone
+function reveal(){var f=document.activeElement,v=window.visualViewport;if(!f||f.tagName!=='INPUT'||f.type==='file')return; // keep the focused field in sight
+ var r=f.getBoundingClientRect(),limit=(v?v.height:window.innerHeight)-90;if(r.top<0||r.bottom>limit)f.scrollIntoView({block:'center'})} // only scroll if it is hidden
+function fit(){var v=window.visualViewport,k=v?keyboardInset(window.innerHeight,v.height,v.offsetTop):0; // height taken by the keyboard
+ document.documentElement.style.setProperty('--kb',k+'px');document.body.classList.toggle('kb',k>0);if(k)reveal()} // lift the bar above it
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit)} // follow keyboard changes
+document.addEventListener('focusin',function(){setTimeout(reveal,300)}); // after the keyboard has opened
+document.addEventListener('visibilitychange',tick); // refresh the countdown on return from Telebirr
+if(tg){try{tg.BackButton.onClick(goBack)}catch(e){}try{tg.onEvent('themeChanged',theme);tg.onEvent('activated',tick)}catch(e){} // Telegram back, theme and resume events
+ try{if(tg.isVersionAtLeast('7.7'))tg.disableVerticalSwipes()}catch(e){}} // stops scrolling from dragging the app closed
+if(mq&&mq.addEventListener)mq.addEventListener('change',theme); // follow the system theme
+theme(); // apply the theme
+if(LIVE){SV=[];init()}else render(); // load real data, or draw the preview
+})(); // end of the app
+/*
+ * Pay with Kerdox: a one-file Telegram Mini App for buying subscriptions and top-ups in birr.
+ * Screens are patched in place, so typing, focus and scroll survive; one history stack drives both back buttons.
+ * Order, proof and notification requests are guarded and time out; layout follows Telegram safe areas and the keyboard.
+ * Backend calls and the data they exchange are the same as before; without Telegram it shows preview data.
+ */
+</script> <!-- end of script -->
+</body> <!-- end of page body -->
+</html> <!-- end of document -->
